@@ -36,6 +36,11 @@ import zipfile
 import shutil
 import threading
 import fnmatch
+import copy
+import sys
+import tempfile
+from pathlib import Path
+from . import installer as safe_installer
 from datetime import datetime, timedelta
 
 # Blender imports, used in limited cases.
@@ -669,7 +674,7 @@ class SingletonUpdater:
         """All API calls to base url."""
         request = urllib.request.Request(url)
         try:
-            context = ssl._create_unverified_context()
+            context = ssl.create_default_context()
         except:
             # Some blender packaged python versions don't have this, largely
             # useful for local network setups otherwise minimal impact.
@@ -689,9 +694,9 @@ class SingletonUpdater:
         # Run the request.
         try:
             if context:
-                result = urllib.request.urlopen(request, context=context)
+                result = urllib.request.urlopen(request, context=context, timeout=30)
             else:
-                result = urllib.request.urlopen(request)
+                result = urllib.request.urlopen(request, timeout=30)
         except urllib.error.HTTPError as e:
             if str(e.code) == "403":
                 self._error = "HTTP error (access denied)"
@@ -738,375 +743,131 @@ class SingletonUpdater:
         else:
             return None
 
+    def _install_guard(self, clean=False):
+        """Reject unsafe installation before changing files or updater metadata."""
+        if clean:
+            raise safe_installer.InstallError("不支持清空安装；请使用保留用户数据的常规更新")
+        if self._fake_install:
+            raise safe_installer.InstallError("请使用离线测试验证安装事务；不支持模拟写入更新状态")
+        safe_installer.paths(self._addon_root, self._updater_path)
+        native = sys.modules.get(self._addon_package + ".physbone.core.native_preview")
+        if native is not None and getattr(native, "_LIBRARIES", {}):
+            raise safe_installer.InstallError("物理预览 DLL 已加载；请保存工程并重启 Blender，在开启预览前更新")
+        hook = getattr(self, "before_install", None)
+        if callable(hook):
+            hook()
+
+    def _install_error(self, error):
+        self._error = "Install failed"
+        self._error_msg = str(error)
+        return -1
+
+    def _status_path(self):
+        return Path(self._updater_path) / (self._addon_package + "_updater_status.json")
+
     def stage_repository(self, url):
-        """Create a working directory and download the new files"""
-
-        local = os.path.join(self._updater_path, "update_staging")
-        error = None
-
-        # Make/clear the staging folder, to ensure the folder is always clean.
-        self.print_verbose(
-            "Preparing staging folder for download:\n" + str(local))
-        if os.path.isdir(local):
-            try:
-                shutil.rmtree(local)
-                os.makedirs(local)
-            except:
-                error = "failed to remove existing staging directory"
-                self.print_trace()
-        else:
-            try:
-                os.makedirs(local)
-            except:
-                error = "failed to create staging directory"
-                self.print_trace()
-
-        if error is not None:
-            self.print_verbose("Error: Aborting update, " + error)
-            self._error = "Update aborted, staging path error"
-            self._error_msg = "Error: {}".format(error)
-            return False
-
-        if self._backup_current:
-            self.create_backup()
-
-        self.print_verbose("Now retrieving the new source zip")
-        self._source_zip = os.path.join(local, "source.zip")
-        self.print_verbose("Starting download update zip")
+        """Download only after checks; never erase a previous stage or backup."""
         try:
-            request = urllib.request.Request(url)
-            context = ssl._create_unverified_context()
-
-            # Setup private token if appropriate.
-            if self._engine.token is not None:
-                if self._engine.name == "gitlab":
-                    request.add_header('PRIVATE-TOKEN', self._engine.token)
-                else:
-                    self.print_verbose(
-                        "Tokens not setup for selected engine yet")
-
-            # Always set user agent
-            request.add_header(
-                'User-Agent', "Python/" + str(platform.python_version()))
-
-            self.url_retrieve(urllib.request.urlopen(request, context=context),
-                              self._source_zip)
-            # Add additional checks on file size being non-zero.
-            self.print_verbose("Successfully downloaded update zip")
+            self._install_guard()
+            if not isinstance(url, str) or not url.lower().startswith("https://"):
+                raise safe_installer.InstallError("更新下载必须使用 HTTPS")
+            Path(self._updater_path).mkdir(exist_ok=True)
+            # A unique staging directory avoids deleting stale or unrelated files.
+            stage = tempfile.mkdtemp(prefix="download-", dir=self._updater_path)
+            self._source_zip = str(Path(stage) / "source.zip")
+            request = urllib.request.Request(url, headers={"User-Agent": "HD2-Addon-Updater"})
+            with urllib.request.urlopen(request, context=ssl.create_default_context(), timeout=30) as response:
+                if not response.geturl().lower().startswith("https://"):
+                    raise safe_installer.InstallError("拒绝将更新下载重定向至非 HTTPS 地址")
+                total = 0
+                with open(self._source_zip, "xb") as output:
+                    while True:
+                        chunk = response.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        if total > 1024 ** 3:
+                            raise safe_installer.InstallError("更新下载超过 1 GiB")
+                        output.write(chunk)
             return True
-        except Exception as e:
-            self._error = "Error retrieving download, bad link?"
-            self._error_msg = "Error: {}".format(e)
-            print("Error retrieving download, bad link?")
-            print("Error: {}".format(e))
-            self.print_trace()
+        except Exception as error:
+            self._install_error(error)
             return False
 
     def create_backup(self):
-        """Save a backup of the current installed addon prior to an update."""
-        self.print_verbose("Backing up current addon folder")
-        local = os.path.join(self._updater_path, "backup")
-        tempdest = os.path.join(
-            self._addon_root, os.pardir, self._addon + "_updater_backup_temp")
-
-        self.print_verbose("Backup destination path: " + str(local))
-
-        if os.path.isdir(local):
-            try:
-                shutil.rmtree(local)
-            except:
-                self.print_verbose(
-                    "Failed to removed previous backup folder, continuing")
-                self.print_trace()
-
-        # Remove the temp folder.
-        # Shouldn't exist but could if previously interrupted.
-        if os.path.isdir(tempdest):
-            try:
-                shutil.rmtree(tempdest)
-            except:
-                self.print_verbose(
-                    "Failed to remove existing temp folder, continuing")
-                self.print_trace()
-
-        # Make a full addon copy, temporarily placed outside the addon folder.
-        if self._backup_ignore_patterns is not None:
-            try:
-                shutil.copytree(self._addon_root, tempdest,
-                                ignore=shutil.ignore_patterns(
-                                    *self._backup_ignore_patterns))
-            except:
-                print("Failed to create backup, still attempting update.")
-                self.print_trace()
-                return
-        else:
-            try:
-                shutil.copytree(self._addon_root, tempdest)
-            except:
-                print("Failed to create backup, still attempting update.")
-                self.print_trace()
-                return
-        shutil.move(tempdest, local)
-
-        # Save the date for future reference.
-        now = datetime.now()
-        self._json["backup_date"] = "{m}-{d}-{yr}".format(
-            m=now.strftime("%B"), d=now.day, yr=now.year)
-        self.save_updater_json()
+        """Backup failure is fatal, not a reason to proceed without recovery."""
+        self._install_guard()
+        return safe_installer.make_backup(self._addon_root, self._updater_path)
 
     def restore_backup(self):
-        """Restore the last backed up addon version, user initiated only"""
-        self.print_verbose("Restoring backup, backing up current addon folder")
-        backuploc = os.path.join(self._updater_path, "backup")
-        tempdest = os.path.join(
-            self._addon_root, os.pardir, self._addon + "_updater_backup_temp")
-        tempdest = os.path.abspath(tempdest)
-
-        # Move instead contents back in place, instead of copy.
-        shutil.move(backuploc, tempdest)
-        shutil.rmtree(self._addon_root)
-        os.rename(tempdest, self._addon_root)
-
-        self._json["backup_date"] = ""
-        self._json["just_restored"] = True
-        self._json["just_updated"] = True
-        self.save_updater_json()
-
-        self.reload_addon()
+        """Restore touched files transactionally, preserving unrelated new files."""
+        try:
+            self._install_guard()
+            backup = Path(self._updater_path) / "backup"
+            if not (backup / "__init__.py").is_file() or not (backup / "version.py").is_file():
+                raise safe_installer.InstallError("没有完整备份可恢复")
+            incoming = safe_installer.files_in(backup)
+            state = copy.deepcopy(self._json)
+            state.update(just_restored=True, just_updated=True, update_ready=False, backup_date="")
+            added = state.pop("installed_added_paths", [])
+            # Do not delete files users changed after installation.
+            hashes = state.pop("installed_added_hashes", {})
+            import hashlib
+            deletes = []
+            root = Path(self._addon_root)
+            for name in added:
+                target = root / safe_installer.relative(name).as_posix()
+                if target.resolve() != target:
+                    raise safe_installer.InstallError("恢复路径经过链接")
+                if target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == hashes.get(name):
+                    deletes.append(name)
+            safe_installer.transaction(self._addon_root, self._updater_path, incoming, deletes=deletes,
+                                       status_path=self._status_path(), status=state)
+            self._json = state
+            self._update_ready = False
+            self.reload_addon()
+            return 0
+        except Exception as error:
+            return self._install_error(error)
 
     def unpack_staged_zip(self, clean=False):
-        """Unzip the downloaded file, and validate contents"""
-        if not os.path.isfile(self._source_zip):
-            self.print_verbose("Error, update zip not found")
-            self._error = "Install failed"
-            self._error_msg = "Downloaded zip not found"
-            return -1
-
-        # Clear the existing source folder in case previous files remain.
-        outdir = os.path.join(self._updater_path, "source")
+        """Validate package, require backup, then commit files and status together."""
         try:
-            shutil.rmtree(outdir)
-            self.print_verbose("Source folder cleared")
-        except:
-            self.print_trace()
-
-        # Create parent directories if needed, would not be relevant unless
-        # installing addon into another location or via an addon manager.
-        try:
-            os.mkdir(outdir)
-        except Exception as err:
-            print("Error occurred while making extract dir:")
-            print(str(err))
-            self.print_trace()
-            self._error = "Install failed"
-            self._error_msg = "Failed to make extract directory"
-            return -1
-
-        if not os.path.isdir(outdir):
-            print("Failed to create source directory")
-            self._error = "Install failed"
-            self._error_msg = "Failed to create extract directory"
-            return -1
-
-        self.print_verbose(
-            "Begin extracting source from zip:" + str(self._source_zip))
-        with zipfile.ZipFile(self._source_zip, "r") as zfile:
-
-            if not zfile:
-                self._error = "Install failed"
-                self._error_msg = "Resulting file is not a zip, cannot extract"
-                self.print_verbose(self._error_msg)
-                return -1
-
-            # Now extract directly from the first subfolder (not root)
-            # this avoids adding the first subfolder to the path length,
-            # which can be too long if the download has the SHA in the name.
-            zsep = '/'  # Not using os.sep, always the / value even on windows.
-            for name in zfile.namelist():
-                if zsep not in name:
-                    continue
-                top_folder = name[:name.index(zsep) + 1]
-                if name == top_folder + zsep:
-                    continue  # skip top level folder
-                sub_path = name[name.index(zsep) + 1:]
-                if name.endswith(zsep):
-                    try:
-                        os.mkdir(os.path.join(outdir, sub_path))
-                        self.print_verbose(
-                            "Extract - mkdir: " + os.path.join(outdir, sub_path))
-                    except OSError as exc:
-                        if exc.errno != errno.EEXIST:
-                            self._error = "Install failed"
-                            self._error_msg = "Could not create folder from zip"
-                            self.print_trace()
-                            return -1
-                else:
-                    with open(os.path.join(outdir, sub_path), "wb") as outfile:
-                        data = zfile.read(name)
-                        outfile.write(data)
-                        self.print_verbose(
-                            "Extract - create: " + os.path.join(outdir, sub_path))
-
-        self.print_verbose("Extracted source")
-
-        unpath = os.path.join(self._updater_path, "source")
-        if not os.path.isdir(unpath):
-            self._error = "Install failed"
-            self._error_msg = "Extracted path does not exist"
-            print("Extracted path does not exist: ", unpath)
-            return -1
-
-        if self._subfolder_path:
-            self._subfolder_path.replace('/', os.path.sep)
-            self._subfolder_path.replace('\\', os.path.sep)
-
-        # Either directly in root of zip/one subfolder, or use specified path.
-        if not os.path.isfile(os.path.join(unpath, "__init__.py")):
-            dirlist = os.listdir(unpath)
-            if len(dirlist) > 0:
-                if self._subfolder_path == "" or self._subfolder_path is None:
-                    unpath = os.path.join(unpath, dirlist[0])
-                else:
-                    unpath = os.path.join(unpath, self._subfolder_path)
-
-            # Smarter check for additional sub folders for a single folder
-            # containing the __init__.py file.
-            if not os.path.isfile(os.path.join(unpath, "__init__.py")):
-                print("Not a valid addon found")
-                print("Paths:")
-                print(dirlist)
-                self._error = "Install failed"
-                self._error_msg = "No __init__ file found in new source"
-                return -1
-
-        # Merge code with the addon directory, using blender default behavior,
-        # plus any modifiers indicated by user (e.g. force remove/keep).
-        self.deep_merge_directory(self._addon_root, unpath, clean)
-
-        # Now save the json state.
-        # Change to True to trigger the handler on other side if allowing
-        # reloading within same blender session.
-        self._json["just_updated"] = True
-        self.save_updater_json()
-        self.reload_addon()
-        self._update_ready = False
-        return 0
+            self._install_guard(clean)
+            if not self._source_zip or not Path(self._source_zip).is_file():
+                raise safe_installer.InstallError("找不到已下载的更新包")
+            root, stage = safe_installer.paths(self._addon_root, self._updater_path)
+            stage.mkdir(exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="validated-", dir=stage) as temporary:
+                source = safe_installer.extract_package(self._source_zip, temporary, stage.name)
+                incoming = safe_installer.files_in(source)
+                # Always preserve a recovery point, including manual target installs.
+                self.create_backup()
+                added = [name for name in incoming if not (root / name).exists()]
+                import hashlib
+                state = copy.deepcopy(self._json)
+                state.update(just_updated=True, just_restored=False, update_ready=False,
+                             ignore=False, version_text={},
+                             backup_date=datetime.now().isoformat(timespec="seconds"),
+                             installed_added_paths=added,
+                             installed_added_hashes={name: hashlib.sha256(incoming[name].read_bytes()).hexdigest()
+                                                     for name in added})
+                safe_installer.transaction(root, stage, incoming,
+                                           status_path=self._status_path(), status=state)
+                self._json = state
+            self._update_ready = False
+            self.reload_addon()
+            return 0
+        except Exception as error:
+            return self._install_error(error)
 
     def deep_merge_directory(self, base, merger, clean=False):
-        """Merge folder 'merger' into 'base' without deleting existing"""
-        if not os.path.exists(base):
-            self.print_verbose("Base path does not exist:" + str(base))
-            return -1
-        elif not os.path.exists(merger):
-            self.print_verbose("Merger path does not exist")
-            return -1
-
-        # Path to be aware of and not overwrite/remove/etc.
-        staging_path = os.path.join(self._updater_path, "update_staging")
-
-        # If clean install is enabled, clear existing files ahead of time
-        # note: will not delete the update.json, update folder, staging, or
-        # staging but will delete all other folders/files in addon directory.
-        error = None
-        if clean:
-            try:
-                # Implement clearing of all folders/files, except the updater
-                # folder and updater json.
-                # Careful, this deletes entire subdirectories recursively...
-                # Make sure that base is not a high level shared folder, but
-                # is dedicated just to the addon itself.
-                self.print_verbose(
-                    "clean=True, clearing addon folder to fresh install state")
-
-                # Remove root files and folders (except update folder).
-                files = [f for f in os.listdir(base)
-                         if os.path.isfile(os.path.join(base, f))]
-                folders = [f for f in os.listdir(base)
-                           if os.path.isdir(os.path.join(base, f))]
-
-                for f in files:
-                    os.remove(os.path.join(base, f))
-                    self.print_verbose(
-                        "Clean removing file {}".format(os.path.join(base, f)))
-                for f in folders:
-                    if os.path.join(base, f) is self._updater_path:
-                        continue
-                    shutil.rmtree(os.path.join(base, f))
-                    self.print_verbose(
-                        "Clean removing folder and contents {}".format(
-                            os.path.join(base, f)))
-
-            except Exception as err:
-                error = "failed to create clean existing addon folder"
-                print(error, str(err))
-                self.print_trace()
-
-        # Walk through the base addon folder for rules on pre-removing
-        # but avoid removing/altering backup and updater file.
-        for path, dirs, files in os.walk(base):
-            # Prune ie skip updater folder.
-            dirs[:] = [d for d in dirs
-                       if os.path.join(path, d) not in [self._updater_path]]
-            for file in files:
-                for pattern in self.remove_pre_update_patterns:
-                    if fnmatch.filter([file], pattern):
-                        try:
-                            fl = os.path.join(path, file)
-                            os.remove(fl)
-                            self.print_verbose("Pre-removed file " + file)
-                        except OSError:
-                            print("Failed to pre-remove " + file)
-                            self.print_trace()
-
-        # Walk through the temp addon sub folder for replacements
-        # this implements the overwrite rules, which apply after
-        # the above pre-removal rules. This also performs the
-        # actual file copying/replacements.
-        for path, dirs, files in os.walk(merger):
-            # Verify structure works to prune updater sub folder overwriting.
-            dirs[:] = [d for d in dirs
-                       if os.path.join(path, d) not in [self._updater_path]]
-            rel_path = os.path.relpath(path, merger)
-            dest_path = os.path.join(base, rel_path)
-            if not os.path.exists(dest_path):
-                os.makedirs(dest_path)
-            for file in files:
-                # Bring in additional logic around copying/replacing.
-                # Blender default: overwrite .py's, don't overwrite the rest.
-                dest_file = os.path.join(dest_path, file)
-                srcFile = os.path.join(path, file)
-
-                # Decide to replace if file already exists, and copy new over.
-                if os.path.isfile(dest_file):
-                    # Otherwise, check each file for overwrite pattern match.
-                    replaced = False
-                    for pattern in self._overwrite_patterns:
-                        if fnmatch.filter([file], pattern):
-                            replaced = True
-                            break
-                    if replaced:
-                        os.remove(dest_file)
-                        os.rename(srcFile, dest_file)
-                        self.print_verbose(
-                            "Overwrote file " + os.path.basename(dest_file))
-                    else:
-                        self.print_verbose(
-                            "Pattern not matched to {}, not overwritten".format(
-                                os.path.basename(dest_file)))
-                else:
-                    # File did not previously exist, simply move it over.
-                    os.rename(srcFile, dest_file)
-                    self.print_verbose(
-                        "New file " + os.path.basename(dest_file))
-
-        # now remove the temp staging folder and downloaded zip
-        try:
-            shutil.rmtree(staging_path)
-        except:
-            error = ("Error: Failed to remove existing staging directory, "
-                     "consider manually removing ") + staging_path
-            self.print_verbose(error)
-            self.print_trace()
+        """Keep this legacy API confined to the same validated addon root."""
+        self._install_guard(clean)
+        if Path(base).absolute() != Path(self._addon_root).absolute():
+            raise safe_installer.InstallError("拒绝安装到其他插件目录")
+        self.create_backup()
+        return safe_installer.transaction(base, self._updater_path, safe_installer.files_in(merger))
 
     def reload_addon(self):
         # if post_update false, skip this function
@@ -1367,9 +1128,13 @@ class SingletonUpdater:
             clean: not used, but in future could use to totally refresh addon
             callback: used to run function on update completion
         """
-        self._json["update_ready"] = False
-        self._json["ignore"] = False  # clear ignore flag
-        self._json["version_text"] = dict()
+        try:
+            self._install_guard(clean)
+        except Exception as error:
+            self._install_error(error)
+            if callback:
+                callback(self._addon_package, self._error_msg)
+            return -1
 
         if revert_tag is not None:
             self.set_tag(revert_tag)

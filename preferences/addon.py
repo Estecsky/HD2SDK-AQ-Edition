@@ -7,7 +7,7 @@ from bpy.props import BoolProperty, IntProperty
 @addon_updater_ops.make_annotations
 class HD2_AddonPreferences(bpy.types.AddonPreferences):
     bl_idname = AQ_PublicClass.AQ_ADDON_NAME
-    
+
    # addon updater preferences
     auto_check_update: bpy.props.BoolProperty(
         name="Auto-check for Update",
@@ -53,8 +53,8 @@ class HD2_AddonPreferences(bpy.types.AddonPreferences):
         default="",
         subtype="FILE_PATH"
     )
-    
-    
+
+
     MakeCollections  : BoolProperty(name="Make Collections", description = "Make new collection when importing meshes", default = False)
     ShowAnimations   : BoolProperty(name="Animations", description = "Show Animations", default = False)
     ShowParticles    : BoolProperty(name="Particles",description="显示粒子",default=True)
@@ -64,6 +64,7 @@ class HD2_AddonPreferences(bpy.types.AddonPreferences):
     ShowQuickSwitch : BoolProperty(name="ShowQuickSwitch",default = True ,description = "显示快捷设置按钮，开启此项会将导入Lods、导入静态物体、自动Lods按钮直接显示在主面板")
     ShowQuickTestButton : BoolProperty(name="ShowQuickTestButton", default=True, description="显示测试Mod按钮；检索游戏data目录最大Patch序号并递增写入，独立配套会先校验并安全部署")
     ShowZipPatchButton : BoolProperty(name="ShowZipPatchButton",default = False,description = "显示打包Patch为Zip功能")
+    ShowOrdinaryModelConverter: BoolProperty(name="ShowOrdinaryModelConverter",description="在 SDK 面板中显示普通替换模型的文件选择栏和纯 Patch 转换按钮",default=True,)
     DisplayRenameButton : BoolProperty(name="DisplayRenameButton",default = True,description = "网格条目中显示重命名按钮")
     DisplayFriendlyName_Mesh_Skel : BoolProperty(name="DisplayFriendlyName",default = True,description = "在导入网格和骨架时赋予可读名称（如果有）")
     Layout_search_New : BoolProperty(name="Layout_search_New",default = True ,description = "显示搜索已知Archive为主的布局")
@@ -75,6 +76,9 @@ class HD2_AddonPreferences(bpy.types.AddonPreferences):
     advanced_mode : BoolProperty(name="Advanced Mode", description = "显示高级选项", default = False)
     ShowLuaMenu : BoolProperty(name="ShowLuaMenu", default=False, description="显示Lua与Boot Patch相关功能")
     AutoCleanArmor : BoolProperty(name="AutoCleanArmor", default=True, description="独立保存时自动清理未使用的身体甲片或同装备头盔配件，保留已保存主头盔；失败整次回滚，普通保存不受影响")
+    ShowCleanArmorLegacy : BoolProperty(name="ShowCleanArmorLegacy",default = False,description = "显示普通保存时清理未使用的身体甲片或同装备头盔配件功能")
+    ShowSingleArmor : BoolProperty(name="ShowSingleArmor",default = False,description = "开启后按每个护甲编号列出；关闭时按旧版共用甲片组整合列表")
+    CleanChestArmor : BoolProperty(name="CleanChestArmor",default = True,description = "同时清理未保存的胸甲甲片；当前 Patch 已有的胸甲与其他部位始终保留")
     def draw(self, context):
 
         # layout = self.layout

@@ -136,9 +136,51 @@ def _canonical_profile(plan, authoring, rig, canonical_id):
     return result
 
 
+def _unify_arm_rest(canonical, consumers):
+    """Use one numerically identical bind chain for near-straight hand IK.
+
+    The saved Unit and the author rig describe the same bind pose through
+    different float round trips. An elbow close to maximum reach amplifies
+    the difference before shared-body validation sees its corrective bones.
+    """
+    bones = canonical['target_bones']
+    world = rest_globals(bones, 'canonical arm bind')
+    by_name = {bone['name']: index for index, bone in enumerate(bones)}
+    arm_branch = set()
+    required = set()
+    for index, bone in enumerate(bones):
+        if bone['name'] in ('l_clavicle', 'r_clavicle') or bone['parent'] in arm_branch:
+            arm_branch.add(index)
+            parent = index
+            while parent >= 0 and parent not in required:
+                required.add(parent)
+                parent = bones[parent]['parent']
+    for profile in consumers:
+        targets = profile['target_bones']
+        saved_world = rest_globals(targets, 'saved Unit arm bind')
+        for index, target in enumerate(targets):
+            ci = by_name[target['name']]
+            if ci not in required:
+                continue
+            parent = target['parent']
+            expected = bones[ci]['parent']
+            actual = -1 if parent < 0 else by_name[targets[parent]['name']]
+            # Only reconcile rounding for a common author-space hierarchy.
+            # A real change of basis, parent, or bind stays an export error.
+            if actual != expected or any(
+                abs(a - b) > 2e-5
+                for saved, reference in ((saved_world[index], world[ci]),
+                                         (target['rest_local'], bones[ci]['rest_local']))
+                for a, b in zip(saved, reference)
+            ):
+                raise SharedPhysicsError(
+                    f"Unit {profile['unit_id']} 的骨 {target['name']} 与共同手臂绑定不符")
+            target['rest_local'] = list(bones[ci]['rest_local'])
+
+
 def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
         all_weighted_by_part, rig_document, physbone_build, *, runtime_capabilities=(),
-        weighted_bones_by_unit=None):
+        weighted_bones_by_unit=None, unify_arm_rest=False):
     """Return pure byte payloads; caller stages them in an isolated directory.
 
     Explicit receiver capability is mandatory and is supplied by the independent
@@ -159,10 +201,11 @@ def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
         raise SharedPhysicsError('Archive ID 不能为零')
     scoped = scope_physics_project(plan, authoring_project, weighted_by_part,
         all_weighted_by_part, solver_scope='shared_body_v1_experimental')
-    from .clothing_pose import enabled_rules, compile_resource, CAPABILITY as POSE_CAPABILITY
+    from .clothing_pose import enabled_rules, compile_resource, required_capability, rule_targets
     pose_rules=enabled_rules(scoped)
+    pose_capability=required_capability(pose_rules)
     if pose_rules:
-        if POSE_CAPABILITY not in runtime_capabilities:raise SharedPhysicsError('运行时未声明衣物姿态驱动能力')
+        if pose_capability not in runtime_capabilities:raise SharedPhysicsError('运行时未声明衣物姿态驱动能力')
         if version!=2:raise SharedPhysicsError('衣物驱动共享封包需要已验证的v2消费身份')
         version=3
     if version == 1 and (len(scoped['chains']) != 1 or scoped.get('chain_links')):
@@ -182,9 +225,9 @@ def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
         profiles[uid] = p
     if set(rows) != set(profiles):
         raise SharedPhysicsError('保存计划与共享消费 Rig 集合不一致')
-    dependencies = consumer_bones_by_part(scoped, weighted_by_part)
+    dependencies = consumer_bones_by_part(scoped, weighted_by_part,include_pose_inputs=True)
     affected = set()
-    affected.update(r['target'] for r in pose_rules)
+    affected.update(n for r in pose_rules for n in rule_targets(r))
     chain_consumers = {}
     public = {b['name'] for b in rig_document['source_bones']}
     for chain in scoped['chains']:
@@ -210,8 +253,10 @@ def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
     # Payloads and mappings follow numeric Unit order for stable revisions.
     consumer_rig = copy.deepcopy(rig_document)
     consumer_rig['profiles'] = [copy.deepcopy(profiles[u]) for u in sorted(profiles)]
-    for uid in sorted(profiles):
-        p = profiles[uid]; target = p['target_bones']
+    if unify_arm_rest:
+        _unify_arm_rest(canonical, consumer_rig['profiles'])
+    for uid, p in zip(sorted(profiles), consumer_rig['profiles']):
+        target = p['target_bones']
         mapping = [cindex[b['name']] if ancestry[b['name']] & affected else UNMAPPED for b in target]
         valid_mapping = [i for i in mapping if i != UNMAPPED]
         if len(set(valid_mapping)) != len(valid_mapping):
@@ -273,7 +318,7 @@ def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
                   'kind':rows[u]['kind'], 'physics_file':names[1] if physics_blob else None} for u in sorted(rows)],
         'rig':{'file':names[2], 'sha256':hashlib.sha256(consumer_blob).hexdigest(),
                'summary':consumer_summary},
-        'runtime_requirements':[capability]+([POSE_CAPABILITY] if pose_rules else []), 'project_id':project_id,'archive':f'{archive:016x}',
+        'runtime_requirements':[capability]+([pose_capability] if pose_rules else []), 'project_id':project_id,'archive':f'{archive:016x}',
         'revision':revision.hex(),'canonical_unit':f'{canonical_id:016x}',
         'chain_consumers':chain_consumers,'canonical_rig':canonical_summary,
         'consumer_rig':consumer_summary,'physics':physics_summary},

@@ -17,7 +17,7 @@ class PhysicsPackagingError(ValueError):
     """差分计划、物理项目和实际网格权重不能安全合并。"""
 
 
-def consumer_bones_by_part(project, weighted_by_part):
+def consumer_bones_by_part(project, weighted_by_part, *, include_pose_inputs=False):
     """Real weights plus their ancestors: unweighted simulated parents drive skin.
 
     This is dependency evidence only, never written back as fabricated weights.
@@ -34,8 +34,21 @@ def consumer_bones_by_part(project, weighted_by_part):
         if name not in ancestors:ancestors[name]=frozenset((name,)) | visit(parents[name],seen|{name})
         return ancestors[name]
     for name in parents:visit(name,set())
-    return {part:set().union(*(ancestors.get(name, {name}) for name in names))
-            for part,names in weighted_by_part.items()}
+    result={part:set().union(*(ancestors.get(name, {name}) for name in names)) for part,names in weighted_by_part.items()}
+    if include_pose_inputs and project.get('clothing_pose', {}).get('rules'):
+        from .clothing_pose import enabled_rules, dependencies, rule_targets
+        rules=enabled_rules(project)
+        if any(r.get('version')==2 for r in rules):
+            # When a weighted target reads a separate simulated branch, retain its
+            # driver and ancestors in this consumer too. Resolve cascaded rules.
+            edges=[(rule_targets(r),set().union(*(ancestors[n] for n in dependencies(r)))) for r in rules]
+            for names in result.values():
+                previous=-1
+                while len(names)!=previous:
+                    previous=len(names)
+                    for outputs,inputs in edges:
+                        if outputs & names:names.update(inputs)
+    return result
 
 
 def _can_omit_unconsumed_chain(chain, project, actual_weights):
@@ -246,7 +259,7 @@ def scope_physics_project(plan, authoring_project, weighted_bones_by_part,
         if not name or name in parents:
             raise PhysicsPackagingError("共享骨架存在空名或重复骨")
         parents[name] = bone.get("parent")
-    dependencies = consumer_bones_by_part(authoring_project, weights)
+    dependencies = consumer_bones_by_part(authoring_project, weights, include_pose_inputs=True)
     retained, excluded, all_names, unconsumed = set(), set(), set(), set()
     simulated = {}
     for chain in authoring_project.get("chains", ()):
@@ -411,7 +424,7 @@ def required_profile_bones_by_unit(plan, authoring_project, weighted_bones_by_pa
     weights = consumer_bones_by_part(project, unit_weights if precise else {
         binding["part_slot"]: set(binding["weighted_bones"])
         for binding in project["unit_bindings"]
-    })
+    },include_pose_inputs=True)
     required_by_part = {part: set() for part in weights}
     chain_owner = {}
     simulated_owner = {}

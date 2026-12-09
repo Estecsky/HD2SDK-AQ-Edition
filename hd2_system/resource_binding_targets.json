@@ -1,6 +1,6 @@
 {
   "schema": "HD2ResourceBindingCatalog1",
-  "source": "Verified category-3 census V175 and serialized helmet registry V200; per-equipment closure, not shared-Unit inference",
+  "source": "Verified category-3 census V175 and serialized helmet registry V200; per-equipment closure, not shared-Unit inference; added 26926980 targets verified against native Archive TOCs, full Package Unit dependencies and IAS equipment keys; legacy body cape slot from matching filediver bb0834db equipment records",
   "targets": {
     "267fcb7e9e312e33": {
       "domain": "BODY",
@@ -6055,6 +6055,435 @@
             "23f660aef3fc6e3b"
           ],
           "key": "8f8192c1"
+        }
+      ]
+    },
+    "08e906980c632592": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "b08e0939"
+        }
+      ]
+    },
+    "5b38ab7e20b4a1f1": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "82a258d3c7c79513",
+            "be007732444b21b7",
+            "ece6042473df5209",
+            "355f3e043ae79114",
+            "3a5f38d8ca6c2c50",
+            "58d759585402bd2e",
+            "74e6cf2b3ac150c8",
+            "7acf2c96b507bdb0",
+            "b73f7840fe41a288",
+            "d0cb562771740c6c",
+            "46ca07b73e5f5713",
+            "44fbb1e8f438cb41",
+            "b8687b4b50530cb6",
+            "2cf4f8d5b5b713e1",
+            "66bcc728a3c4bad2",
+            "fb2534844d614677",
+            "c9d31590346f4463",
+            "2123083d0288f018",
+            "d2519a74a0fb33b5",
+            "17138a2c2db819e6",
+            "92efa0738c71d6f3",
+            "52258dfe5839afd3"
+          ],
+          "key": "9f212504"
+        }
+      ]
+    },
+    "e72aef006e329793": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "c51d9ddd16869904",
+            "ce88c0a9b4413530",
+            "7106119e06359217",
+            "e70bc24be172cc99",
+            "b176238319690c46",
+            "122b9e48c335d049",
+            "57b443803961ad12",
+            "c11e6b94b9992fb2",
+            "b12095be82fba9f7",
+            "3ef6c21219da3d9a",
+            "e960228e6a54f595",
+            "d0f86cdc6da97013",
+            "2eadcc75244cd758",
+            "8eb5e901613e3f88",
+            "0e762fa666dec837",
+            "1f5701003b6a2961",
+            "ea13b4351811ff8d",
+            "37366ed8f9e950cd",
+            "a4a71544596a10fa",
+            "a66d9b5a14448f73",
+            "f7d3407ba392b39a",
+            "ac712e206f7cb6c2"
+          ],
+          "key": "756159e4"
+        }
+      ]
+    },
+    "bf2208ff6eac2f43": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "250fd6c1"
+        }
+      ]
+    },
+    "e102d5fe68e16e5f": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "1d0e3431"
+        }
+      ]
+    },
+    "d184206b2e0a0168": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "708451e9"
+        }
+      ]
+    },
+    "b4603645991ffd36": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "d59566d5"
+        }
+      ]
+    },
+    "6e4c490cf89b5a3c": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "ca672d99456b3ffe",
+            "01144a44b65471bd",
+            "79740c9dbb23a2d8",
+            "f7f232ee26ec35fb",
+            "9ef5adcfb96fdc57",
+            "620f7dcb7f6cd8f2",
+            "e57627fe6214bdd8",
+            "f6d665ef313b5a3c",
+            "9f40a6bdb5e4707f",
+            "3b2875408869343e",
+            "41cce3f64f2eaf3a",
+            "29b877b122acc704",
+            "0387a158d04848f4",
+            "2d9ce590011788ac",
+            "49c3b6a9e0367370",
+            "34bebf638031371a",
+            "2f66b9373cb58485",
+            "fa269172bd08695b",
+            "23a244c877843da3",
+            "18902007139a6060",
+            "30204ad0fe720352",
+            "293d8135eb95873b"
+          ],
+          "key": "1369b95b"
+        }
+      ]
+    },
+    "2114ebf84a977c4c": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "17fe85960b6b290f",
+            "0a41b25800da105b",
+            "1c900f38124d3cf9",
+            "3030b5fa329a86fc",
+            "fdb5e2d79fb72aa8",
+            "4beb1d7ed20cfbb8",
+            "cf906ec06e15c52f",
+            "ae8d7afb5aa39a5c",
+            "ac0d925b104d3db2",
+            "b01932629d68be7b",
+            "5fbaad85fe2fc9cc",
+            "cbca0feee298411e",
+            "89ee14d4d5d19b3e",
+            "2844ff78f911bd06",
+            "63207fa662e4087b",
+            "dea0a51f5aaccf71",
+            "51511e88c5d7858c",
+            "57e1f793497e3fb6",
+            "b8ed5636479ed166",
+            "49a49f5b0b18421e",
+            "75ce3cfa181bb04c",
+            "fab8c98e8e6ca698",
+            "8cbbfdfd26f3470a",
+            "77bdf58afc8da9f5",
+            "072837478929b018"
+          ],
+          "key": "1348e7c7"
+        }
+      ]
+    },
+    "c67938d0bbe8dcce": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3c33cf10a26cbb3e",
+            "793cf7d28c60abba",
+            "9588c31de55d589c",
+            "f6f783e1679ba0fd",
+            "4b330e182efa97d7",
+            "0377ea04bcbd7319",
+            "01b741a724fd9bb3",
+            "02c978264cdcccad",
+            "0591971af87d0cba",
+            "bf8705ecd2ca0f4d",
+            "313b659dae09baf8",
+            "1ccf60368c982619",
+            "df79659381244c7e",
+            "174d1dceb75d16d4",
+            "c1141b792c1b621a",
+            "2561cf7eaa414b22",
+            "621e504bf1099345",
+            "69ad165d13a46ff1",
+            "467e0128cfe5d015",
+            "09ad5784b873e58f",
+            "e57c8480dc00f68b",
+            "b747fdabdfd84b97"
+          ],
+          "key": "e9add047"
+        }
+      ]
+    },
+    "78a6fcad5c8857b8": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "3f948f3bad772781",
+            "95b195a2b3391015",
+            "476204accc4f2bbd",
+            "848190cbd2abefee",
+            "3abe734dd4f6320d",
+            "7a8d11f89096c638",
+            "715e0f7011de4e61",
+            "3acb1a5c904a7e70",
+            "6dc42e29658cb0d0",
+            "9543b3161a01a748",
+            "21a8aa870c539455",
+            "4ee73fa1b7b3f0e0",
+            "248d96452fb96024",
+            "1fe514c97375b50e",
+            "5dcb278d911349b3",
+            "17a1af0218c08c47",
+            "0834fb17ba1f636a",
+            "6e98a27f9c8e8cce",
+            "885a4ccd04449ca1",
+            "afedd6349367bd7b"
+          ],
+          "key": "60b4236e"
+        }
+      ]
+    },
+    "1fb5b7643511ae81": {
+      "domain": "HELMET",
+      "equipment": [
+        {
+          "unit_ids": [
+            "f8a5d1f8e086f1d3"
+          ],
+          "key": "2605df5b"
+        }
+      ]
+    },
+    "5a3cd5a59b620607": {
+      "domain": "HELMET",
+      "equipment": [
+        {
+          "unit_ids": [
+            "b52483aee6401b16"
+          ],
+          "key": "fb9cd62d"
+        }
+      ]
+    },
+    "7199e510dc72bc54": {
+      "domain": "BODY",
+      "equipment": [
+        {
+          "unit_ids": [
+            "78f65d77bbdfe8b7",
+            "f40f8638a4a94a53",
+            "0c9f8d8827d20bd4",
+            "8c0410b9f3cd4fb3",
+            "02f592688655f4a8",
+            "67e7e28abb5cfde8",
+            "d899cf0949bbaa02",
+            "e33f7a49d7ded0b1",
+            "13e359cb71e138df",
+            "628f1139ffe795f8",
+            "3cdf7a943df0f044",
+            "524ee9c3695dfc7f",
+            "3032181aa84c7a4f",
+            "affc5027e676e7e5",
+            "728f6445038a939e",
+            "e0a7265a2264d857",
+            "f9db030f16dbd66c",
+            "6f5c111ccc66b40c",
+            "b377e3571adae0a0",
+            "a029be05f86b9e2c",
+            "492f549c2530510f",
+            "ae9aafd3eb348999",
+            "e7fe901905e46208",
+            "5481136fcbf63074"
+          ],
+          "key": "6c1e0eec"
+        }
+      ]
+    },
+    "104af37279ca9298": {
+      "domain": "HELMET",
+      "equipment": [
+        {
+          "unit_ids": [
+            "ce52073657d50346"
+          ],
+          "key": "91edbbc7"
         }
       ]
     }

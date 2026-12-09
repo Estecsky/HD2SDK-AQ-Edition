@@ -23,6 +23,7 @@ Implements draw calls, popups, and operators that use the addon_updater.
 
 import os
 import re
+import queue
 import traceback
 
 ADDON_PACKAGE = __package__.rsplit('.', 1)[0]
@@ -133,7 +134,7 @@ def get_user_preferences(context=None):
 
 
 # Simple popup to prompt use to check for update & offer install if available.
-class AddonUpdaterInstallPopup(bpy.types.Operator):
+class HD2SDKAddonUpdaterInstallPopup(bpy.types.Operator):
     """Check and install update if available"""
 
     bl_label = "Update {x} addon".format(x=updater.addon)
@@ -231,7 +232,7 @@ class AddonUpdaterInstallPopup(bpy.types.Operator):
             _ = updater.check_for_update(now=True)
 
             # Re-launch this dialog.
-            atr = AddonUpdaterInstallPopup.bl_idname.split(".")
+            atr = HD2SDKAddonUpdaterInstallPopup.bl_idname.split(".")
             getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
         else:
             updater.print_verbose("Doing nothing, not ready for update")
@@ -239,7 +240,7 @@ class AddonUpdaterInstallPopup(bpy.types.Operator):
 
 
 # User preference check-now operator
-class AddonUpdaterCheckNow(bpy.types.Operator):
+class HD2SDKAddonUpdaterCheckNow(bpy.types.Operator):
     bl_label = "Check now for " + updater.addon + " update"
     bl_idname = updater.addon + ".updater_check_now"
     bl_description = "Check now for an update to the {} addon".format(updater.addon)
@@ -273,12 +274,12 @@ class AddonUpdaterCheckNow(bpy.types.Operator):
 
         # Input is an optional callback function. This function should take a
         # bool input. If true: update ready, if false: no update ready.
-        updater.check_for_update_now(ui_refresh)
+        updater.check_for_update_now(_result_callback('refresh'))
 
         return {"FINISHED"}
 
 
-class AddonUpdaterUpdateNow(bpy.types.Operator):
+class HD2SDKAddonUpdaterUpdateNow(bpy.types.Operator):
     bl_label = "Update " + updater.addon + " addon now"
     bl_idname = updater.addon + ".updater_update_now"
     bl_description = "Update to the latest version of the {x} addon".format(
@@ -324,12 +325,12 @@ class AddonUpdaterUpdateNow(bpy.types.Operator):
                 updater._error = "Error trying to run update"
                 updater._error_msg = str(expt)
                 updater.print_trace()
-                atr = AddonUpdaterInstallManually.bl_idname.split(".")
+                atr = HD2SDKAddonUpdaterInstallManually.bl_idname.split(".")
                 getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
         elif updater.update_ready is None:
             (update_ready, version, link) = updater.check_for_update(now=True)
             # Re-launch this dialog.
-            atr = AddonUpdaterInstallPopup.bl_idname.split(".")
+            atr = HD2SDKAddonUpdaterInstallPopup.bl_idname.split(".")
             getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
 
         elif not updater.update_ready:
@@ -342,7 +343,7 @@ class AddonUpdaterUpdateNow(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AddonUpdaterUpdateTarget(bpy.types.Operator):
+class HD2SDKAddonUpdaterUpdateTarget(bpy.types.Operator):
     bl_label = updater.addon + " version target"
     bl_idname = updater.addon + ".updater_update_target"
     bl_description = "Install a targeted version of the {x} addon".format(
@@ -423,7 +424,7 @@ class AddonUpdaterUpdateTarget(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AddonUpdaterInstallManually(bpy.types.Operator):
+class HD2SDKAddonUpdaterInstallManually(bpy.types.Operator):
     """As a fallback, direct the user to download the addon manually"""
 
     bl_label = "Install update manually"
@@ -484,7 +485,7 @@ class AddonUpdaterInstallManually(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AddonUpdaterUpdatedSuccessful(bpy.types.Operator):
+class HD2SDKAddonUpdaterUpdatedSuccessful(bpy.types.Operator):
     """Addon in place, popup telling user it completed or what went wrong"""
 
     bl_label = "Installation Report"
@@ -563,7 +564,7 @@ class AddonUpdaterUpdatedSuccessful(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AddonUpdaterRestoreBackup(bpy.types.Operator):
+class HD2SDKAddonUpdaterRestoreBackup(bpy.types.Operator):
     """Restore addon from backup"""
 
     bl_label = "Restore backup"
@@ -582,11 +583,19 @@ class AddonUpdaterRestoreBackup(bpy.types.Operator):
         # in case of error importing updater
         if updater.invalid_updater:
             return {"CANCELLED"}
-        updater.restore_backup()
+        try:
+            result = updater.restore_backup()
+        except Exception as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+        if updater.error or result is False:
+            self.report({'ERROR'}, updater.error_msg or "备份恢复失败")
+            return {'CANCELLED'}
+        self.report({'INFO'}, "备份已恢复，请重启 Blender")
         return {"FINISHED"}
 
 
-class AddonUpdaterIgnore(bpy.types.Operator):
+class HD2SDKAddonUpdaterIgnore(bpy.types.Operator):
     """Ignore update to prevent future popups"""
 
     bl_label = "Ignore update"
@@ -612,7 +621,7 @@ class AddonUpdaterIgnore(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class AddonUpdaterEndBackground(bpy.types.Operator):
+class HD2SDKAddonUpdaterEndBackground(bpy.types.Operator):
     """Stop checking for update in the background"""
 
     bl_label = "End background check"
@@ -642,7 +651,7 @@ ran_background_check = False
 
 
 @persistent
-def updater_run_success_popup_handler(scene):
+def updater_run_success_popup_handler(scene, _depsgraph=None):
     global ran_update_success_popup
     ran_update_success_popup = True
 
@@ -660,12 +669,12 @@ def updater_run_success_popup_handler(scene):
     except:
         pass
 
-    atr = AddonUpdaterUpdatedSuccessful.bl_idname.split(".")
+    atr = HD2SDKAddonUpdaterUpdatedSuccessful.bl_idname.split(".")
     getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
 
 
 @persistent
-def updater_run_install_popup_handler(scene):
+def updater_run_install_popup_handler(scene, _depsgraph=None):
     global ran_auto_check_install_popup
     ran_auto_check_install_popup = True
     updater.print_verbose("Running the install popup handler.")
@@ -698,7 +707,7 @@ def updater_run_install_popup_handler(scene):
             )
             updater.json_reset_restore()
             return
-    atr = AddonUpdaterInstallPopup.bl_idname.split(".")
+    atr = HD2SDKAddonUpdaterInstallPopup.bl_idname.split(".")
     getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
 
 
@@ -756,14 +765,14 @@ def post_update_callback(module_name, res=None):
             "{} updater: Running post update callback".format(updater.addon)
         )
 
-        atr = AddonUpdaterUpdatedSuccessful.bl_idname.split(".")
+        atr = HD2SDKAddonUpdaterUpdatedSuccessful.bl_idname.split(".")
         getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
         global ran_update_success_popup
         ran_update_success_popup = True
     else:
         # Some kind of error occurred and it was unable to install, offer
         # manual download instead.
-        atr = AddonUpdaterUpdatedSuccessful.bl_idname.split(".")
+        atr = HD2SDKAddonUpdaterUpdatedSuccessful.bl_idname.split(".")
         getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT", error=res)
     return
 
@@ -795,7 +804,7 @@ def check_for_update_background():
 
     # Apply the UI settings.
     settings = get_user_preferences(bpy.context)
-    if not settings:
+    if not settings or not settings.auto_check_update:
         return
     updater.set_check_interval(
         enabled=settings.auto_check_update,
@@ -807,7 +816,7 @@ def check_for_update_background():
 
     # Input is an optional callback function. This function should take a bool
     # input, if true: update ready, if false: no update ready.
-    updater.check_for_update_async(background_update_callback)
+    updater.check_for_update_async(_result_callback('popup'))
     ran_background_check = True
 
 
@@ -835,7 +844,7 @@ def check_for_update_nonthreaded(self, context):
 
     (update_ready, version, link) = updater.check_for_update(now=False)
     if update_ready:
-        atr = AddonUpdaterInstallPopup.bl_idname.split(".")
+        atr = HD2SDKAddonUpdaterInstallPopup.bl_idname.split(".")
         getattr(getattr(bpy.ops, atr[0]), atr[1])("INVOKE_DEFAULT")
     else:
         updater.print_verbose("No update ready")
@@ -926,17 +935,17 @@ def update_notice_box_ui(self, context):
     split = row.split(align=True)
     colL = split.column(align=True)
     colL.scale_y = 1.5
-    colL.operator(AddonUpdaterIgnore.bl_idname, icon="X", text="Ignore")
+    colL.operator(HD2SDKAddonUpdaterIgnore.bl_idname, icon="X", text="Ignore")
     colR = split.column(align=True)
     colR.scale_y = 1.5
     if not updater.manual_only:
         colR.operator(
-            AddonUpdaterUpdateNow.bl_idname, text="Update", icon="LOOP_FORWARDS"
+            HD2SDKAddonUpdaterUpdateNow.bl_idname, text="Update", icon="LOOP_FORWARDS"
         )
         col.operator("wm.url_open", text="Open website").url = updater.website
         # ops = col.operator("wm.url_open",text="Direct download")
         # ops.url=updater.update_link
-        col.operator(AddonUpdaterInstallManually.bl_idname, text="Install manually")
+        col.operator(HD2SDKAddonUpdaterInstallManually.bl_idname, text="Install manually")
     else:
         # ops = col.operator("wm.url_open", text="Direct download")
         # ops.url=updater.update_link
@@ -1015,27 +1024,27 @@ def update_settings_ui(self, context, element=None):
         split.scale_y = 2
         if "ssl" in updater.error_msg.lower():
             split.enabled = True
-            split.operator(AddonUpdaterInstallManually.bl_idname, text=updater.error)
+            split.operator(HD2SDKAddonUpdaterInstallManually.bl_idname, text=updater.error)
         else:
             split.enabled = False
-            split.operator(AddonUpdaterCheckNow.bl_idname, text=updater.error)
+            split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text=updater.error)
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready is None and not updater.async_checking:
         col.scale_y = 2
-        col.operator(AddonUpdaterCheckNow.bl_idname)
+        col.operator(HD2SDKAddonUpdaterCheckNow.bl_idname)
     elif updater.update_ready is None:  # async is running
         sub_col = col.row(align=True)
         sub_col.scale_y = 1
         split = sub_col.split(align=True)
         split.enabled = False
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="Checking...")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="Checking...")
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterEndBackground.bl_idname, text="", icon="X")
+        split.operator(HD2SDKAddonUpdaterEndBackground.bl_idname, text="", icon="X")
 
     elif (
         updater.include_branches
@@ -1048,10 +1057,10 @@ def update_settings_ui(self, context, element=None):
         split = sub_col.split(align=True)
         split.scale_y = 2
         update_now_txt = "Update directly to {}".format(updater.include_branch_list[0])
-        split.operator(AddonUpdaterUpdateNow.bl_idname, text=update_now_txt)
+        split.operator(HD2SDKAddonUpdaterUpdateNow.bl_idname, text=update_now_txt)
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready and not updater.manual_only:
         sub_col = col.row(align=True)
@@ -1059,12 +1068,12 @@ def update_settings_ui(self, context, element=None):
         split = sub_col.split(align=True)
         split.scale_y = 2
         split.operator(
-            AddonUpdaterUpdateNow.bl_idname,
+            HD2SDKAddonUpdaterUpdateNow.bl_idname,
             text="Update now to " + str(updater.update_version),
         )
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready and updater.manual_only:
         col.scale_y = 2
@@ -1076,22 +1085,22 @@ def update_settings_ui(self, context, element=None):
         split = sub_col.split(align=True)
         split.enabled = False
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="Addon is up to date")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="Addon is up to date")
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     if not updater.manual_only:
         col = row.column(align=True)
         if updater.include_branches and len(updater.include_branch_list) > 0:
             branch = updater.include_branch_list[0]
             col.operator(
-                AddonUpdaterUpdateTarget.bl_idname,
+                HD2SDKAddonUpdaterUpdateTarget.bl_idname,
                 text="Install {} / old version".format(branch),
             )
         else:
             col.operator(
-                AddonUpdaterUpdateTarget.bl_idname, text="(Re)install addon version"
+                HD2SDKAddonUpdaterUpdateTarget.bl_idname, text="(Re)install addon version"
             )
         last_date = "none found"
         backup_path = os.path.join(updater.stage_path, "backup")
@@ -1101,7 +1110,7 @@ def update_settings_ui(self, context, element=None):
             else:
                 last_date = updater.json["backup_date"]
         backup_text = "Restore addon backup ({})".format(last_date)
-        col.operator(AddonUpdaterRestoreBackup.bl_idname, text=backup_text)
+        col.operator(HD2SDKAddonUpdaterRestoreBackup.bl_idname, text=backup_text)
 
     row = box.row()
     row.scale_y = 0.7
@@ -1156,27 +1165,27 @@ def update_settings_ui_condensed(self, context, element=None):
         split.scale_y = 2
         if "ssl" in updater.error_msg.lower():
             split.enabled = True
-            split.operator(AddonUpdaterInstallManually.bl_idname, text=updater.error)
+            split.operator(HD2SDKAddonUpdaterInstallManually.bl_idname, text=updater.error)
         else:
             split.enabled = False
-            split.operator(AddonUpdaterCheckNow.bl_idname, text=updater.error)
+            split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text=updater.error)
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready is None and not updater.async_checking:
         col.scale_y = 2
-        col.operator(AddonUpdaterCheckNow.bl_idname)
+        col.operator(HD2SDKAddonUpdaterCheckNow.bl_idname)
     elif updater.update_ready is None:  # Async is running.
         sub_col = col.row(align=True)
         sub_col.scale_y = 1
         split = sub_col.split(align=True)
         split.enabled = False
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="Checking...")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="Checking...")
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterEndBackground.bl_idname, text="", icon="X")
+        split.operator(HD2SDKAddonUpdaterEndBackground.bl_idname, text="", icon="X")
 
     elif (
         updater.include_branches
@@ -1189,10 +1198,10 @@ def update_settings_ui_condensed(self, context, element=None):
         split = sub_col.split(align=True)
         split.scale_y = 2
         now_txt = "Update directly to " + str(updater.include_branch_list[0])
-        split.operator(AddonUpdaterUpdateNow.bl_idname, text=now_txt)
+        split.operator(HD2SDKAddonUpdaterUpdateNow.bl_idname, text=now_txt)
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready and not updater.manual_only:
         sub_col = col.row(align=True)
@@ -1200,12 +1209,12 @@ def update_settings_ui_condensed(self, context, element=None):
         split = sub_col.split(align=True)
         split.scale_y = 2
         split.operator(
-            AddonUpdaterUpdateNow.bl_idname,
+            HD2SDKAddonUpdaterUpdateNow.bl_idname,
             text="Update now to " + str(updater.update_version),
         )
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     elif updater.update_ready and updater.manual_only:
         col.scale_y = 2
@@ -1217,10 +1226,10 @@ def update_settings_ui_condensed(self, context, element=None):
         split = sub_col.split(align=True)
         split.enabled = False
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="Addon is up to date")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="Addon is up to date")
         split = sub_col.split(align=True)
         split.scale_y = 2
-        split.operator(AddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
+        split.operator(HD2SDKAddonUpdaterCheckNow.bl_idname, text="", icon="FILE_REFRESH")
 
     row = element.row()
     row.prop(settings, "auto_check_update")
@@ -1268,7 +1277,7 @@ def skip_tag_function(self, tag):
             if tag["name"].lower() == branch:
                 return False
 
-    # Public releases use V2.4.3 (older releases also used V1.3).
+    # Stable tags use a numeric version with an optional v/V prefix.
     # The engine otherwise extracts digits from any text, incorrectly treating
     # e.g. V2.4.4-dev.1 as a newer stable release.
     if not re.fullmatch(r"[vV]?\d+\.\d+(?:\.\d+)?", tag["name"]):
@@ -1330,237 +1339,129 @@ def select_link_function(self, tag):
 # Register, should be run in the register module itself
 # -----------------------------------------------------------------------------
 classes = (
-    AddonUpdaterInstallPopup,
-    AddonUpdaterCheckNow,
-    AddonUpdaterUpdateNow,
-    AddonUpdaterUpdateTarget,
-    AddonUpdaterInstallManually,
-    AddonUpdaterUpdatedSuccessful,
-    AddonUpdaterRestoreBackup,
-    AddonUpdaterIgnore,
-    AddonUpdaterEndBackground,
+    HD2SDKAddonUpdaterInstallPopup,
+    HD2SDKAddonUpdaterCheckNow,
+    HD2SDKAddonUpdaterUpdateNow,
+    HD2SDKAddonUpdaterUpdateTarget,
+    HD2SDKAddonUpdaterInstallManually,
+    HD2SDKAddonUpdaterUpdatedSuccessful,
+    HD2SDKAddonUpdaterRestoreBackup,
+    HD2SDKAddonUpdaterIgnore,
+    HD2SDKAddonUpdaterEndBackground,
 )
 
 
+_ACTIVE = False
+_EPOCH = globals().get("_EPOCH", 0) + 1
+_RESULTS = queue.SimpleQueue()
+_REGISTERED_CLASSES = []
+
+
+def _result_callback(kind):
+    # Worker threads only enqueue data. Blender API calls run on the main timer.
+    epoch, results = _EPOCH, _RESULTS
+
+    def completed(status):
+        results.put((epoch, kind, status))
+
+    return completed
+
+
+def _pump_results():
+    if not _ACTIVE:
+        return None
+    while True:
+        try:
+            epoch, kind, status = _RESULTS.get_nowait()
+        except queue.Empty:
+            break
+        if epoch != _EPOCH:
+            continue
+        if kind == 'popup':
+            background_update_callback(status)
+        ui_refresh(status)
+    return 0.5
+
+
+def owned_state_present():
+    return bool(_REGISTERED_CLASSES or bpy.app.timers.is_registered(_pump_results))
+
+
 def register(bl_info):
-    """Registering the operators in this module"""
-    # Safer failure in case of issue loading module.
-    if updater.error:
-        print("Exiting updater registration, " + updater.error)
+    """Register updater state transactionally; no network access on enable."""
+    global _ACTIVE
+    if _ACTIVE:
         return
-    updater.clear_state()  # Clear internal vars, avoids reloading oddities.
-
-    # Confirm your updater "engine" (Github is default if not specified).
+    if updater.invalid_updater:
+        raise RuntimeError(updater.error_msg or "更新器初始化失败")
+    updater.clear_state()
     updater.engine = "Github"
-    # updater.engine = "GitLab"
-    # updater.engine = "Bitbucket"
-
-    # If using private repository, indicate the token here.
-    # Must be set after assigning the engine.
-    # **WARNING** Depending on the engine, this token can act like a password!!
-    # Only provide a token if the project is *non-public*, see readme for
-    # other considerations and suggestions from a security standpoint.
-    updater.private_token = None  # "tokenstring"
-
-    # Choose your own username, must match website (not needed for GitLab).
+    updater.private_token = None
     updater.user = "Estecsky"
-
-    # Choose your own repository, must match git name for GitHUb and Bitbucket,
-    # for GitLab use project ID (numbers only).
     updater.repo = "HD2SDK-AQ-Edition"
-
-    # updater.addon = # define at top of module, MUST be done first
-
-    # Website for manual addon download, optional but recommended to set.
     updater.website = "https://github.com/Estecsky/HD2SDK-AQ-Edition/"
-
-    # Addon subfolder path.
-    # "sample/path/to/addon"
-    # default is "" or None, meaning root
     updater.subfolder_path = ""
-
-    # Used to check/compare versions.
     updater.current_version = bl_info["version"]
-
-    # Optional, to hard-set update frequency, use this here - however, this
-    # demo has this set via UI properties.
-    # updater.set_check_interval(enabled=False, months=0, days=0, hours=0, minutes=2)
-
-    # Optional, consider turning off for production or allow as an option
-    # This will print out additional debugging info to the console
-    updater.verbose = False  # make False for production default
-
-    # Optional, customize where the addon updater processing subfolder is,
-    # essentially a staging folder used by the updater on its own
-    # Needs to be within the same folder as the addon itself
-    # Need to supply a full, absolute path to folder
-    # updater.updater_path = # set path of updater folder, by default:
-    # 			/addons/{__package__}/{__package__}_updater
-
-    # Auto create a backup of the addon when installing other versions.
-    updater.backup_current = True  # True by default
-
-    # Sample ignore patterns for when creating backup of current during update.
+    updater.verbose = False
+    updater.backup_current = True
     updater.backup_ignore_patterns = ["__pycache__", ".git"]
-    # Alternate example patterns:
-    # updater.backup_ignore_patterns = [".git", "__pycache__", "*.bat", ".gitignore", "*.exe"]
-
-    # Patterns for files to actively overwrite if found in new update file and
-    # are also found in the currently installed addon. Note that by default
-    # (ie if set to []), updates are installed in the same way as blender:
-    # .py files are replaced, but other file types (e.g. json, txt, blend)
-    # will NOT be overwritten if already present in current install. Thus
-    # if you want to automatically update resources/non py files, add them as a
-    # part of the pattern list below so they will always be overwritten by an
-    # update. If a pattern file is not found in new update, no action is taken
-    # NOTE: This does NOT delete anything proactively, rather only defines what
-    # is allowed to be overwritten during an update execution.
+    # Replace shipped resources, never delete arbitrary user data.
     updater.overwrite_patterns = [
-        "*.png",
-        "*.py",
-        "*.json",
-        "*.jpg",
-        # Shipped SDK data and native tools must advance with the Python code.
-        # Only files present in the incoming package are replaced; no wildcard
-        # deletion of user configuration or unrelated files is performed.
-        "*.txt",
-        "*.material",
-        "*.exe",
-        "*.pyd",
-        "*.dll",
-        "README.md",
-        "LICENSE.txt",
+        "*.py", "*.json", "*.blend", "*.dll", "*.pyd", "*.exe",
+        "*.txt", "*.material", "*.png", "*.jpg", "*.md", "LICENSE",
+        "*.lua", "*.lua.in", "*.ps1", "*.cs",
     ]
-    # updater.overwrite_patterns = []
-    # other examples:
-    # ["*"] means ALL files/folders will be overwritten by update, was the
-    #    behavior pre updater v1.0.4.
-    # [] or ["*.py","*.pyc"] matches default blender behavior, ie same effect
-    #    if user installs update manually without deleting the existing addon
-    #    first e.g. if existing install and update both have a resource.blend
-    #    file, the existing installed one will remain.
-    # ["some.py"] means if some.py is found in addon update, it will overwrite
-    #    any existing some.py in current addon install, if any.
-    # ["*.json"] means all json files found in addon update will overwrite
-    #    those of same name in current install.
-    # ["*.png","README.md","LICENSE.txt"] means the readme, license, and all
-    #    pngs will be overwritten by update.
-
-    # Patterns for files to actively remove prior to running update.
-    # Useful if wanting to remove old code due to changes in filenames
-    # that otherwise would accumulate. Note: this runs after taking
-    # a backup (if enabled) but before placing in new update. If the same
-    # file name removed exists in the update, then it acts as if pattern
-    # is placed in the overwrite_patterns property. Note this is effectively
-    # ignored if clean=True in the run_update method.
-    updater.remove_pre_update_patterns = ["*.pyc"]
-    # Note setting ["*"] here is equivalent to always running updates with
-    # clean = True in the run_update method, ie the equivalent of a fresh,
-    # new install. This would also delete any resources or user-made/modified
-    # files setting ["__pycache__"] ensures the pycache folder always removed.
-    # The configuration of ["*.py", "*.pyc"] is a safe option as this
-    # will ensure no old python files/caches remain in event different addon
-    # versions have different filenames or structures.
-
-    # Allow branches like 'master' as an option to update to, regardless
-    # of release or version.
-    # Default behavior: releases will still be used for auto check (popup),
-    # but the user has the option from user preferences to directly
-    # update to the master branch or any other branches specified using
-    # the "install {branch}/older version" operator.
+    updater.remove_pre_update_patterns = []
     updater.include_branches = True
-    # Branch installs are explicitly requested by the user. Automatic checks
-    # compare stable tags, not main commits (unsupported by this engine).
     updater.include_branch_auto_check = False
-
-    # (GitHub only) This options allows using "releases" instead of "tags",
-    # which enables pulling down release logs/notes, as well as installs update
-    # from release-attached zips (instead of the auto-packaged code generated
-    # with a release/tag). Setting has no impact on BitBucket or GitLab repos.
-    updater.use_releases = False
-    # Note: Releases always have a tag, but a tag may not always be a release.
-    # Therefore, setting True above will filter out any non-annotated tags.
-    # Note 2: Using this option will also display (and filter by) the release
-    # name instead of the tag name, bear this in mind given the
-    # skip_tag_function filtering above.
-
-    # Populate if using "include_branches" option above.
-    # Note: updater.include_branch_list defaults to ['master'] branch if set to
-    # none. Example targeting another multiple branches allowed to pull from:
-    # updater.include_branch_list = ['master', 'dev']
     updater.include_branch_list = ["main"]
-
-    # Only allow manual install, thus prompting the user to open
-    # the addon's web page to download, specifically: updater.website
-    # Useful if only wanting to get notification of updates but not
-    # directly install.
+    updater.use_releases = False
     updater.manual_only = False
-
-    # Used for development only, "pretend" to install an update to test
-    # reloading conditions.
-    updater.fake_install = False  # Set to true to test callback/reloading.
-
-    # Show popups, ie if auto-check for update is enabled or a previous
-    # check for update in user preferences found a new version, show a popup
-    # (at most once per blender session, and it provides an option to ignore
-    # for future sessions); default behavior is set to True.
+    updater.fake_install = False
     updater.show_popups = True
-    # note: if set to false, there will still be an "update ready" box drawn
-    # using the `update_notice_box_ui` panel function.
-
-    # Override with a custom function on what tags
-    # to skip showing for updater; see code for function above.
-    # Set the min and max versions allowed to install.
-    # Optional, default None
-    # min install (>=) will install this and higher
     updater.version_min_update = (0, 0, 0)
-    # updater.version_min_update = None  # None or default for no minimum.
-
-    # Max install (<) will install strictly anything lower than this version
-    # number, useful to limit the max version a given user can install (e.g.
-    # if support for a future version of blender is going away, and you don't
-    # want users to be prompted to install a non-functioning addon)
-    # updater.version_max_update = (9,9,9)
-    updater.version_max_update = None  # None or default for no max.
-
-    # Function defined above, customize as appropriate per repository
-    updater.skip_tag = skip_tag_function  # min and max used in this function
-
-    # Function defined above, optionally customize as needed per repository.
+    updater.version_max_update = None
+    updater.skip_tag = skip_tag_function
     updater.select_link = select_link_function
-
-    # Recommended false to encourage blender restarts on update completion
-    # Setting this option to True is NOT as stable as false (could cause
-    # blender crashes).
     updater.auto_reload_post_update = False
-
-    # The register line items for all operators/panels.
-    # If using bpy.utils.register_module(__name__) to register elsewhere
-    # in the addon, delete these lines (also from unregister).
-    for cls in classes:
-        # Apply annotations to remove Blender 2.8+ warnings, no effect on 2.7
-        make_annotations(cls)
-        # Comment out this line if using bpy.utils.register_module(__name__)
-        bpy.utils.register_class(cls)
-
-    # Special situation: we just updated the addon, show a popup to tell the
-    # user it worked. Could enclosed in try/catch in case other issues arise.
-    show_reload_popup()
+    try:
+        for cls in classes:
+            make_annotations(cls)
+            bpy.utils.register_class(cls)
+            _REGISTERED_CLASSES.append(cls)
+        _ACTIVE = True
+        bpy.app.timers.register(_pump_results, first_interval=0.5, persistent=True)
+        show_reload_popup()
+    except Exception:
+        unregister()
+        raise
 
 
 def unregister():
-    for cls in reversed(classes):
-        # Comment out this line if using bpy.utils.unregister_module(__name__).
-        bpy.utils.unregister_class(cls)
-
-    # Clear global vars since they may persist if not restarting blender.
-    updater.clear_state()  # Clear internal vars, avoids reloading oddities.
-
-    global ran_auto_check_install_popup
+    """Discard stale callbacks and release only state owned by this updater."""
+    global _ACTIVE, _EPOCH
+    global ran_auto_check_install_popup, ran_update_success_popup, ran_background_check
+    _ACTIVE = False
+    _EPOCH += 1
+    updater.stop_async_check_update()
+    if bpy.app.timers.is_registered(_pump_results):
+        bpy.app.timers.unregister(_pump_results)
+    for collection_name in ("scene_update_post", "depsgraph_update_post"):
+        handlers = getattr(bpy.app.handlers, collection_name, ())
+        for handler in (updater_run_install_popup_handler, updater_run_success_popup_handler):
+            while handler in handlers:
+                handlers.remove(handler)
+    errors = []
+    for cls in reversed(tuple(_REGISTERED_CLASSES)):
+        try:
+            if getattr(cls, "is_registered", False):
+                bpy.utils.unregister_class(cls)
+            _REGISTERED_CLASSES.remove(cls)
+        except Exception as error:
+            errors.append(str(error))
+    updater.clear_state()
     ran_auto_check_install_popup = False
-
-    global ran_update_success_popup
     ran_update_success_popup = False
-
-    global ran_background_check
     ran_background_check = False
+    if errors:
+        raise RuntimeError("更新器注销不完整：" + "；".join(errors))

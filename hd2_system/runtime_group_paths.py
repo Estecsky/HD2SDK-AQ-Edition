@@ -11,7 +11,7 @@ def absolute_path(value, abspath=os.path.abspath):
     return os.path.abspath(abspath(value)) if value else ''
 
 
-def output_path(value):
+def output_path(value, *, pure_patch=False):
     """Normalize the compound suffix idempotently; never alter directories."""
     directory, leaf = os.path.split(value)
     # Also repair names produced by the old repeated-extension callback.
@@ -20,12 +20,14 @@ def output_path(value):
         leaf = leaf[:-4]
     if not leaf:
         leaf = 'Mod 配套组'
-    return os.path.join(directory, leaf + SUFFIX)
+    return os.path.join(directory, leaf + ('.zip' if pure_patch else SUFFIX))
 
 
 def validate_inputs(values, *, count=2):
     paths = [os.path.abspath(value) for value in values if value]
-    if len(paths) != count:
+    if count is None and len(paths) not in (1, 2):
+        raise ValueError('请选择一个或两个独立配套 ZIP 文件')
+    if count is not None and len(paths) != count:
         raise ValueError(f'请选择 {count} 个独立配套 ZIP 文件')
     if len({os.path.normcase(os.path.realpath(p)) for p in paths}) != len(paths):
         raise ValueError('不能重复选择同一个配套文件')

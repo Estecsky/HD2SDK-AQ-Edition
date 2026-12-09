@@ -9,6 +9,7 @@ import math
 import re
 
 SCHEMA = 'HD2SavedPackageContexts1'
+SCENE_PROPERTY = 'HD2IR_SavedPackageContexts'
 
 
 class ContextError(ValueError):

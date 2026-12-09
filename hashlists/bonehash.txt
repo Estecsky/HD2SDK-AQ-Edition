@@ -220,6 +220,7 @@
 2358935370 weapon_aim_r
 1136389784 weapon_aim_l
 1100233117 attach_hand_l
+3712250896 attach_utility_slot
 256864233 eyebrow_r
 3921567113 upper_lip
 3973430073 l_ball

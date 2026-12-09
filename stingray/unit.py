@@ -8,6 +8,7 @@ import bmesh
 import json
 from copy import deepcopy
 
+from .. import export_hooks
 from ..utils.memoryStream import MemoryStream, MakeTenBitUnsigned, TenBitUnsigned
 from ..utils.logger import PrettyPrint
 from .hash import murmur32_hash
@@ -176,6 +177,7 @@ class StingrayMeshFile:
         self.UnkPreLightListOffset = 0
         self.WwiseCallbackOffset = 0
         self.LoadMaterialSlotNames = True
+        self.CreateBlendMaterials = True
         self.Version = 0
 
     # -- Serialize Mesh -- #
@@ -689,16 +691,21 @@ class StingrayMeshFile:
                         if mat.MatID not in mat_count:
                             mat_count[mat.MatID] = -1
                         mat_count[mat.MatID] += 1
-                        mat.IDFromName(str(self.NameHash), str(self.MaterialIDs[mat_idx]), mat_count[mat.MatID])
+                        if self.CreateBlendMaterials:
+                            mat.IDFromName(str(self.NameHash), str(self.MaterialIDs[mat_idx]), mat_count[mat.MatID])
+                        else:
+                            mat.ShortID = Section.ID
                         mat.MatID = str(self.MaterialIDs[mat_idx])
                         #mat.ShortID = self.SectionsIDs[mat_idx]
-                        if bpy.context.scene.Hd2ToolPanelSettings.ImportMaterials:
-                            Global_TocManager.Load(mat.MatID, MaterialID, False, True)
-                        else:
-                            AddMaterialToBlend_EMPTY(mat.MatID) # 占位符空材质
+                        if self.CreateBlendMaterials:
+                            if bpy.context.scene.Hd2ToolPanelSettings.ImportMaterials:
+                                Global_TocManager.Load(mat.MatID, MaterialID, False, True)
+                            else:
+                                AddMaterialToBlend_EMPTY(mat.MatID) # 占位符空材质
                     else:
-                        try   : bpy.data.materials[mat.MatID]
-                        except: bpy.data.materials.new(mat.MatID)
+                        if self.CreateBlendMaterials:
+                            try   : bpy.data.materials[mat.MatID]
+                            except: bpy.data.materials.new(mat.MatID)
                     mat.StartIndex = TotalIndex*3
                     mat.NumIndices = Section.NumIndices
                     mesh.Materials.append(mat)
@@ -1916,6 +1923,10 @@ def _capture_gf2_uv0_frames(mesh):
 def PrepareMesh(og_object):
     if og_object.data.shape_keys is not None:
         raise ValueError(f"网格“{og_object.name}”仍有形态键，请先手动删除形态键后再保存")
+    has_seam_hooks = export_hooks.has_hooks(export_hooks.PREPARE_MESH_SEAMS)
+    if has_seam_hooks:
+        previous_active = bpy.context.view_layer.objects.active
+        previous_selection = tuple(bpy.context.selected_objects)
     object = duplicate(og_object)
     if _GF2_FRAME_PROPERTY in object:
         del object[_GF2_FRAME_PROPERTY]
@@ -1943,6 +1954,21 @@ def PrepareMesh(og_object):
 
     bm = bmesh.new()
     bm.from_mesh(object.data)
+    if has_seam_hooks:
+        try:
+            export_hooks.prepare_mesh_seams(og_object, bm)
+        except export_hooks.HookError:
+            bm.free()
+            mesh = object.data
+            action = object.animation_data.action if object.animation_data else None
+            bpy.data.objects.remove(object, do_unlink=True)
+            bpy.data.meshes.remove(mesh)
+            if action is not None and action.users == int(action.use_fake_user):
+                bpy.data.actions.remove(action)
+            for selected in previous_selection:
+                selected.select_set(True)
+            bpy.context.view_layer.objects.active = previous_active
+            raise
 
     # get all sharp edges and uv seams
     sharp_edges = [e for e in bm.edges if not e.smooth]

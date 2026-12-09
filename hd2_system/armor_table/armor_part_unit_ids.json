@@ -70,6 +70,11 @@
       ],
       "semantic_id_count": 40,
       "verification": "Exact uint64 decimal strings verified in current stock Archive TOCs; retained IX-Voidwalker equipment binding reused; SS equipment keys await verification."
+    },
+    "stock_catalog_update": {
+      "steam_build": "26926980",
+      "solver_commit": "864c8935491ae70e522afef84767f463038a238c",
+      "method": "Physical equipment recipes by archive and equipment key. Semantic slots and body profiles follow the native customization cells and shapes. Historical entries outside the current recipes are retained."
     }
   },
   "authoring_contract": {
@@ -215,7 +220,11 @@
       "3451112193230879608",
       "5853584479349255688",
       "6481009598502250464",
-      "9979349219080594249"
+      "9979349219080594249",
+      "2633926580979195940",
+      "4232947477897425421",
+      "16374941227715317937",
+      "18003987298686588524"
     ],
     "LeftArm": [
       "10017070859812192016",
@@ -355,7 +364,11 @@
       "16563763059785642494",
       "474403219390919347",
       "6905506478333719576",
-      "9605430878645630559"
+      "9605430878645630559",
+      "1702834557662825543",
+      "4236508859332198000",
+      "4386359339195101252",
+      "11540964452965522988"
     ],
     "RightArm": [
       "10009120076700577125",
@@ -497,7 +510,11 @@
       "5142426296733148654",
       "5226242981235079896",
       "5915358396780756897",
-      "6757999834264400599"
+      "6757999834264400599",
+      "591373530417816426",
+      "5273526718289694991",
+      "5930934784789183615",
+      "7909497600901689552"
     ],
     "Torso": [
       "10205078411867208167",
@@ -651,7 +668,11 @@
       "13613638432758340987",
       "14872236372751218744",
       "14933765329123281033",
-      "5468515490159350907"
+      "5468515490159350907",
+      "2425375896343123029",
+      "6089169542065827956",
+      "8254926889568342942",
+      "9825249980485770401"
     ],
     "Torso_Armor": [
       "10103673206034981580",
@@ -849,7 +870,13 @@
       "17003065395942404181",
       "2205499001390125355",
       "6967536759330675368",
-      "8922066715460442499"
+      "8922066715460442499",
+      "5260806019143914895",
+      "6828164968266665696",
+      "7969298209603226830",
+      "10755637242597844808",
+      "12581561833731951001",
+      "12681098783068973029"
     ],
     "LeftLeg": [
       "10032184426687960537",
@@ -859,7 +886,6 @@
       "10385241106577611474",
       "10643279127391676302",
       "1103076628800928198",
-      "11862480286096784550",
       "11933829308107514209",
       "1221704909367245611",
       "123639700911922099",
@@ -920,7 +946,10 @@
       "6442600054129985692",
       "3983045282827377951",
       "777789709746436021",
-      "817750421148013715"
+      "817750421148013715",
+      "213237534998000808",
+      "5143678864619154365",
+      "17758403945254137911"
     ],
     "RightLeg": [
       "1017096292335101300",
@@ -953,7 +982,6 @@
       "17384792851789502214",
       "17589788489833334031",
       "1763121825738746216",
-      "17758403945254137911",
       "18114312563866414154",
       "18416372802507505884",
       "1920838187559980288",
@@ -992,7 +1020,10 @@
       "12776164901931005166",
       "142890470394148710",
       "18030138082572282986",
-      "9962807217392754998"
+      "9962807217392754998",
+      "7487201991003536872",
+      "9548071890089406446",
+      "11862480286096784550"
     ],
     "Head": [
       "10209554656734551868",
@@ -1106,7 +1137,14 @@
       "13108926888288924404",
       "2141162471558298731",
       "2591364940132281915",
-      "9998892470629052103"
+      "9998892470629052103",
+      "1921837558101922801",
+      "13052702407237049110",
+      "14057621012047117219",
+      "14733069420597479532",
+      "14866953249886634822",
+      "17768137074298696508",
+      "17916957559412421075"
     ]
   },
   "unit_index": {
@@ -1117,7 +1155,11 @@
           "AF-91",
           "B-22",
           "B-24",
-          "CE-35"
+          "CE-35",
+          "B-16",
+          "TR-40",
+          "TR-7",
+          "UF-84"
         ],
         "resource_profiles": [
           "Stocky"
@@ -1129,7 +1171,11 @@
           "AF-91",
           "B-22",
           "B-24",
-          "CE-35"
+          "CE-35",
+          "B-16",
+          "TR-40",
+          "TR-7",
+          "UF-84"
         ],
         "resource_profiles": [
           "Slim"
@@ -1187,8 +1233,7 @@
           "TR-117"
         ],
         "resource_profiles": [
-          "Stocky",
-          "Slim"
+          "Stocky"
         ]
       },
       "10197691665845094219": {
@@ -1199,8 +1244,7 @@
           "TR-117"
         ],
         "resource_profiles": [
-          "Slim",
-          "Stocky"
+          "Slim"
         ]
       },
       "2144726765659446059": {
@@ -1258,7 +1302,8 @@
           "SA-32",
           "FS-23",
           "PH-202",
-          "SR-18"
+          "SR-18",
+          "TR-62"
         ],
         "resource_profiles": [
           "Stocky"
@@ -1268,7 +1313,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "PH-202"
+          "PH-202",
+          "TR-62"
         ],
         "resource_profiles": [
           "Slim"
@@ -1548,7 +1594,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Stocky"
@@ -1558,7 +1605,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Slim"
@@ -1587,7 +1635,8 @@
           "EX-00",
           "A-9",
           "A-35",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Stocky"
@@ -1598,7 +1647,8 @@
           "EX-00",
           "A-9",
           "A-35",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Slim"
@@ -1768,7 +1818,8 @@
       },
       "12397726269034020274": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Stocky"
@@ -1776,7 +1827,8 @@
       },
       "13325401663588979046": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Slim"
@@ -2293,6 +2345,38 @@
         "resource_profiles": [
           "Stocky"
         ]
+      },
+      "4232947477897425421": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "2633926580979195940": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "16374941227715317937": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "18003987298686588524": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
       }
     },
     "LeftArm": {
@@ -2310,7 +2394,11 @@
           "SA-12",
           "SA-25",
           "FS-61",
-          "FS-11"
+          "FS-11",
+          "B-16",
+          "FS-05",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Stocky"
@@ -2330,7 +2418,11 @@
           "SA-12",
           "SA-25",
           "FS-61",
-          "FS-11"
+          "FS-11",
+          "B-16",
+          "FS-05",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Slim"
@@ -2444,7 +2536,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "SR-18"
+          "SR-18",
+          "TR-62"
         ],
         "resource_profiles": [
           "Stocky"
@@ -2454,7 +2547,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "SR-18"
+          "SR-18",
+          "TR-62"
         ],
         "resource_profiles": [
           "Slim"
@@ -2724,7 +2818,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Stocky"
@@ -2734,7 +2829,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Slim"
@@ -2761,7 +2857,8 @@
       "4970762227821366081": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Stocky"
@@ -2770,7 +2867,8 @@
       "14542991330808644707": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Slim"
@@ -2958,7 +3056,8 @@
       },
       "12577844554291714652": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Stocky"
@@ -2966,7 +3065,8 @@
       },
       "5306541474326266398": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Slim"
@@ -3483,6 +3583,38 @@
         "resource_profiles": [
           "Stocky"
         ]
+      },
+      "4236508859332198000": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "1702834557662825543": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "4386359339195101252": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "11540964452965522988": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
       }
     },
     "RightArm": {
@@ -3498,7 +3630,11 @@
           "CE-67",
           "SC-34",
           "FS-61",
-          "FS-11"
+          "FS-11",
+          "B-16",
+          "FS-05",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Stocky"
@@ -3516,7 +3652,11 @@
           "CE-67",
           "SC-34",
           "FS-61",
-          "FS-11"
+          "FS-11",
+          "B-16",
+          "FS-05",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Slim"
@@ -3673,7 +3813,8 @@
       "4271683211179006090": {
         "armor_codes": [
           "FS-23",
-          "SR-18"
+          "SR-18",
+          "TR-62"
         ],
         "resource_profiles": [
           "Stocky"
@@ -3682,7 +3823,8 @@
       "17180187925239089626": {
         "armor_codes": [
           "FS-23",
-          "SR-18"
+          "SR-18",
+          "TR-62"
         ],
         "resource_profiles": [
           "Slim"
@@ -3928,7 +4070,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Stocky"
@@ -3938,7 +4081,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Slim"
@@ -3965,7 +4109,8 @@
       "8423647937619382472": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Stocky"
@@ -3974,7 +4119,8 @@
       "2387761285565050904": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Slim"
@@ -4162,7 +4308,8 @@
       },
       "12689228824222154363": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Stocky"
@@ -4170,7 +4317,8 @@
       },
       "18066411519308768920": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Slim"
@@ -4687,6 +4835,38 @@
         "resource_profiles": [
           "Stocky"
         ]
+      },
+      "7909497600901689552": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "591373530417816426": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "5930934784789183615": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "5273526718289694991": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
       }
     },
     "Torso": {
@@ -4694,7 +4874,10 @@
         "armor_codes": [
           "B-01",
           "B-22",
-          "SA-25"
+          "SA-25",
+          "B-16",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Stocky"
@@ -4704,7 +4887,10 @@
         "armor_codes": [
           "B-01",
           "B-22",
-          "SA-25"
+          "SA-25",
+          "B-16",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Slim"
@@ -4733,7 +4919,8 @@
           "FS-23",
           "PH-202",
           "SR-18",
-          "FS-11"
+          "FS-11",
+          "TR-62"
         ],
         "resource_profiles": [
           "Stocky"
@@ -4746,7 +4933,8 @@
           "FS-23",
           "PH-202",
           "SR-18",
-          "FS-11"
+          "FS-11",
+          "TR-62"
         ],
         "resource_profiles": [
           "Slim"
@@ -4788,22 +4976,22 @@
         "armor_codes": [
           "B-24",
           "CE-67",
-          "SC-34"
+          "SC-34",
+          "FS-05"
         ],
         "resource_profiles": [
-          "Stocky",
-          "Slim"
+          "Stocky"
         ]
       },
       "14423847952159829203": {
         "armor_codes": [
           "B-24",
           "CE-67",
-          "SC-34"
+          "SC-34",
+          "FS-05"
         ],
         "resource_profiles": [
-          "Slim",
-          "Stocky"
+          "Slim"
         ]
       },
       "7355218402075222225": {
@@ -4949,8 +5137,7 @@
           "FS-61"
         ],
         "resource_profiles": [
-          "Stocky",
-          "Slim"
+          "Stocky"
         ]
       },
       "13719630089268766332": {
@@ -4962,8 +5149,7 @@
           "FS-61"
         ],
         "resource_profiles": [
-          "Slim",
-          "Stocky"
+          "Slim"
         ]
       },
       "15789560648167960306": {
@@ -5211,7 +5397,8 @@
       "12240217426797915346": {
         "armor_codes": [
           "DP-40",
-          "DP-11"
+          "DP-11",
+          "TR-9"
         ],
         "resource_profiles": [
           "Stocky"
@@ -5220,7 +5407,8 @@
       "7223159538423864339": {
         "armor_codes": [
           "DP-40",
-          "DP-11"
+          "DP-11",
+          "TR-9"
         ],
         "resource_profiles": [
           "Slim"
@@ -5247,7 +5435,8 @@
       "3239487628746626017": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Stocky"
@@ -5256,7 +5445,8 @@
       "5919293408789770195": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Slim"
@@ -5444,7 +5634,8 @@
       },
       "14956576135257113903": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Stocky"
@@ -5452,7 +5643,8 @@
       },
       "6332614763024891830": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Slim"
@@ -5978,6 +6170,38 @@
         "resource_profiles": [
           "Stocky"
         ]
+      },
+      "2425375896343123029": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "9825249980485770401": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "8254926889568342942": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "6089169542065827956": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
       }
     },
     "Torso_Armor": {
@@ -5987,7 +6211,10 @@
           "B-22",
           "SA-04",
           "SA-12",
-          "SA-25"
+          "SA-25",
+          "B-16",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Stocky"
@@ -5999,7 +6226,10 @@
           "B-22",
           "SA-04",
           "SA-12",
-          "SA-25"
+          "SA-25",
+          "B-16",
+          "TR-40",
+          "TR-7"
         ],
         "resource_profiles": [
           "Slim"
@@ -6269,7 +6499,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "PH-202"
+          "PH-202",
+          "TR-62"
         ],
         "resource_profiles": [
           "Stocky"
@@ -6279,7 +6510,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "PH-202"
+          "PH-202",
+          "TR-62"
         ],
         "resource_profiles": [
           "Slim"
@@ -6287,7 +6519,8 @@
       },
       "10160868620731761009": {
         "armor_codes": [
-          "FS-05"
+          "FS-05",
+          "CM-17"
         ],
         "resource_profiles": [
           "Stocky"
@@ -6295,7 +6528,8 @@
       },
       "4314352789589121087": {
         "armor_codes": [
-          "FS-05"
+          "FS-05",
+          "CM-17"
         ],
         "resource_profiles": [
           "Slim"
@@ -6335,8 +6569,7 @@
       },
       "16655121911004842792": {
         "armor_codes": [
-          "CE-64",
-          "CM-17"
+          "CE-64"
         ],
         "resource_profiles": [
           "Stocky"
@@ -6344,8 +6577,7 @@
       },
       "14319092117927190347": {
         "armor_codes": [
-          "CE-64",
-          "CM-17"
+          "CE-64"
         ],
         "resource_profiles": [
           "Slim"
@@ -6761,7 +6993,8 @@
       },
       "13479775079673153351": {
         "armor_codes": [
-          "DP-40"
+          "DP-40",
+          "TR-9"
         ],
         "resource_profiles": [
           "Stocky"
@@ -6769,7 +7002,8 @@
       },
       "17109110259522981": {
         "armor_codes": [
-          "DP-40"
+          "DP-40",
+          "TR-9"
         ],
         "resource_profiles": [
           "Slim"
@@ -6826,7 +7060,8 @@
       "13288006263957032118": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Stocky"
@@ -6835,7 +7070,8 @@
       "15155064046786130869": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Slim"
@@ -7051,7 +7287,8 @@
       },
       "14684567053673185566": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Stocky"
@@ -7059,7 +7296,8 @@
       },
       "8488789392483921996": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Slim"
@@ -7576,6 +7814,54 @@
         "resource_profiles": [
           "Stocky"
         ]
+      },
+      "5260806019143914895": {
+        "armor_codes": [
+          "CPH-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "6828164968266665696": {
+        "armor_codes": [
+          "CPH-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "10755637242597844808": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "7969298209603226830": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
+      },
+      "12681098783068973029": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Stocky"
+        ]
+      },
+      "12581561833731951001": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Slim"
+        ]
       }
     },
     "LeftLeg": {
@@ -7587,7 +7873,11 @@
           "B-24",
           "CE-35",
           "SA-12",
-          "SA-25"
+          "SA-25",
+          "B-16",
+          "TR-40",
+          "TR-7",
+          "UF-84"
         ],
         "resource_profiles": [
           "Shared"
@@ -7646,7 +7936,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "PH-202"
+          "PH-202",
+          "TR-62"
         ],
         "resource_profiles": [
           "Shared"
@@ -7795,7 +8086,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Shared"
@@ -7813,7 +8105,8 @@
       "9413183837770847507": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Shared"
@@ -7869,14 +8162,6 @@
           "Shared"
         ]
       },
-      "11862480286096784550": {
-        "armor_codes": [
-          "AF-52"
-        ],
-        "resource_profiles": [
-          "Shared"
-        ]
-      },
       "714451146192562293": {
         "armor_codes": [
           "SR-24"
@@ -7911,7 +8196,8 @@
       },
       "739067904906629211": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Shared"
@@ -8172,6 +8458,30 @@
         "resource_profiles": [
           "Shared"
         ]
+      },
+      "17758403945254137911": {
+        "armor_codes": [
+          "AF-52"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "5143678864619154365": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "213237534998000808": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
       }
     },
     "RightLeg": {
@@ -8181,7 +8491,11 @@
           "AF-91",
           "B-22",
           "B-24",
-          "CE-35"
+          "CE-35",
+          "B-16",
+          "TR-40",
+          "TR-7",
+          "UF-84"
         ],
         "resource_profiles": [
           "Shared"
@@ -8249,7 +8563,8 @@
         "armor_codes": [
           "SA-32",
           "FS-23",
-          "PH-202"
+          "PH-202",
+          "TR-62"
         ],
         "resource_profiles": [
           "Shared"
@@ -8398,7 +8713,8 @@
         "armor_codes": [
           "DP-40",
           "DP-11",
-          "O-44"
+          "O-44",
+          "TR-9"
         ],
         "resource_profiles": [
           "Shared"
@@ -8416,7 +8732,8 @@
       "13691073924984152503": {
         "armor_codes": [
           "EX-00",
-          "CM-10"
+          "CM-10",
+          "未命名护甲组 5b38"
         ],
         "resource_profiles": [
           "Shared"
@@ -8472,14 +8789,6 @@
           "Shared"
         ]
       },
-      "17758403945254137911": {
-        "armor_codes": [
-          "AF-52"
-        ],
-        "resource_profiles": [
-          "Shared"
-        ]
-      },
       "13953088065122273005": {
         "armor_codes": [
           "SR-24"
@@ -8514,7 +8823,8 @@
       },
       "1728966186440009999": {
         "armor_codes": [
-          "GS-17"
+          "GS-17",
+          "共用 GS-17 部件（2114）"
         ],
         "resource_profiles": [
           "Shared"
@@ -8775,6 +9085,30 @@
         "resource_profiles": [
           "Shared"
         ]
+      },
+      "11862480286096784550": {
+        "armor_codes": [
+          "AF-52"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "9548071890089406446": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "7487201991003536872": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
       }
     },
     "Head": {
@@ -8784,7 +9118,8 @@
           "TR-7",
           "TR-40",
           "B-22",
-          "SA-25"
+          "SA-25",
+          "B-16"
         ],
         "resource_profiles": [
           "Shared"
@@ -8905,7 +9240,8 @@
       },
       "7285925993452441626": {
         "armor_codes": [
-          "SC-30"
+          "SC-30",
+          "共用 SC-30 部件（4214）"
         ],
         "resource_profiles": [
           "Shared"
@@ -9009,7 +9345,8 @@
       },
       "10683583799272006843": {
         "armor_codes": [
-          "FS-23"
+          "FS-23",
+          "TR-62"
         ],
         "resource_profiles": [
           "Shared"
@@ -9679,6 +10016,62 @@
         "resource_profiles": [
           "Shared"
         ]
+      },
+      "14733069420597479532": {
+        "armor_codes": [
+          "AF-91"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "14057621012047117219": {
+        "armor_codes": [
+          "AF-91"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "17768137074298696508": {
+        "armor_codes": [
+          "B-02"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "1921837558101922801": {
+        "armor_codes": [
+          "未命名护甲组 5b38"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "17916957559412421075": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "13052702407237049110": {
+        "armor_codes": [
+          "PS-26"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
+      },
+      "14866953249886634822": {
+        "armor_codes": [
+          "PS-01"
+        ],
+        "resource_profiles": [
+          "Shared"
+        ]
       }
     }
   },
@@ -9819,6 +10212,14 @@
         "Head": [
           {
             "unit_id": "11119869549214732924",
+            "resource_profile": "Shared"
+          },
+          {
+            "unit_id": "14733069420597479532",
+            "resource_profile": "Shared"
+          },
+          {
+            "unit_id": "14057621012047117219",
             "resource_profile": "Shared"
           }
         ],
@@ -10101,6 +10502,68 @@
             "unit_id": "13556064353924354700",
             "resource_profile": "Shared"
           }
+        ],
+        "Torso_Armor": [
+          {
+            "unit_id": "3286754234729990316",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "1769949868322349152",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "16534447055458057688",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "18025254480580733275",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "11475355184270700671",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5315292825954710384",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "7066004653337270514",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "14584676054580543486",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "17786515856343915068",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2567690365343907235",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "4262785967333127230",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "3467853974557819730",
+            "resource_profile": "Slim"
+          }
         ]
       }
     },
@@ -10110,6 +10573,68 @@
           {
             "unit_id": "13556064353924354700",
             "resource_profile": "Shared"
+          }
+        ],
+        "Torso_Armor": [
+          {
+            "unit_id": "3286754234729990316",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "1769949868322349152",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "16534447055458057688",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "18025254480580733275",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "11475355184270700671",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5315292825954710384",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "7066004653337270514",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "14584676054580543486",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "17786515856343915068",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2567690365343907235",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "4262785967333127230",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "3467853974557819730",
+            "resource_profile": "Slim"
           }
         ]
       }
@@ -10513,11 +11038,11 @@
         "Hips": [
           {
             "unit_id": "10197691665845094219",
-            "resource_profile": "Stocky"
+            "resource_profile": "Slim"
           },
           {
             "unit_id": "1914122171693172488",
-            "resource_profile": "Slim"
+            "resource_profile": "Stocky"
           }
         ],
         "Head": [
@@ -10789,11 +11314,11 @@
         "Torso": [
           {
             "unit_id": "14423847952159829203",
-            "resource_profile": "Stocky"
+            "resource_profile": "Slim"
           },
           {
             "unit_id": "5551109002845302756",
-            "resource_profile": "Slim"
+            "resource_profile": "Stocky"
           }
         ]
       }
@@ -11420,6 +11945,14 @@
           {
             "unit_id": "14988118798303025752",
             "resource_profile": "Slim"
+          },
+          {
+            "unit_id": "4262785967333127230",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "3467853974557819730",
+            "resource_profile": "Slim"
           }
         ],
         "Hips": [
@@ -11458,6 +11991,14 @@
           {
             "unit_id": "3625311965526418679",
             "resource_profile": "Slim"
+          },
+          {
+            "unit_id": "17786515856343915068",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2567690365343907235",
+            "resource_profile": "Slim"
           }
         ],
         "Torso_Armor": [
@@ -11477,6 +12018,14 @@
           },
           {
             "unit_id": "13719630089268766332",
+            "resource_profile": "Slim"
+          },
+          {
+            "unit_id": "5551109002845302756",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "14423847952159829203",
             "resource_profile": "Slim"
           }
         ]
@@ -11766,11 +12315,11 @@
         ],
         "Torso_Armor": [
           {
-            "unit_id": "16655121911004842792",
+            "unit_id": "10160868620731761009",
             "resource_profile": "Stocky"
           },
           {
-            "unit_id": "14319092117927190347",
+            "unit_id": "4314352789589121087",
             "resource_profile": "Slim"
           }
         ],
@@ -11853,11 +12402,11 @@
         "Torso": [
           {
             "unit_id": "13719630089268766332",
-            "resource_profile": "Stocky"
+            "resource_profile": "Slim"
           },
           {
             "unit_id": "17469845694982311307",
-            "resource_profile": "Slim"
+            "resource_profile": "Stocky"
           }
         ]
       }
@@ -14301,6 +14850,68 @@
             "unit_id": "3148179888321948003",
             "resource_profile": "Shared"
           }
+        ],
+        "Torso_Armor": [
+          {
+            "unit_id": "13479775079673153351",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "17109110259522981",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "12240217426797915346",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "7223159538423864339",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "9443346763516984307",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2908629959694992805",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "2681279642256856572",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "17589788489833334031",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "15482252207505372814",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "12033550804823672618",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "6417375697450829181",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "9181702914541060273",
+            "resource_profile": "Slim"
+          }
         ]
       }
     },
@@ -15088,6 +15699,14 @@
           {
             "unit_id": "4581831930589807058",
             "resource_profile": "Slim"
+          },
+          {
+            "unit_id": "11475355184270700671",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5315292825954710384",
+            "resource_profile": "Slim"
           }
         ],
         "Head": [
@@ -15100,11 +15719,19 @@
           {
             "unit_id": "7247049507608625561",
             "resource_profile": "Shared"
+          },
+          {
+            "unit_id": "14584676054580543486",
+            "resource_profile": "Shared"
           }
         ],
         "LeftLeg": [
           {
             "unit_id": "1347053514951449630",
+            "resource_profile": "Shared"
+          },
+          {
+            "unit_id": "7066004653337270514",
             "resource_profile": "Shared"
           }
         ],
@@ -15250,13 +15877,13 @@
         ],
         "RightLeg": [
           {
-            "unit_id": "17758403945254137911",
+            "unit_id": "11862480286096784550",
             "resource_profile": "Shared"
           }
         ],
         "LeftLeg": [
           {
-            "unit_id": "11862480286096784550",
+            "unit_id": "17758403945254137911",
             "resource_profile": "Shared"
           }
         ],
@@ -17702,7 +18329,16 @@
             "resource_profile": "Slim"
           }
         ],
-        "Torso_Armor": [],
+        "Torso_Armor": [
+          {
+            "unit_id": "5260806019143914895",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "6828164968266665696",
+            "resource_profile": "Slim"
+          }
+        ],
         "Torso": [
           {
             "unit_id": "2833010837202909115",
@@ -18180,6 +18816,487 @@
         "RightLeg": [
           {
             "unit_id": "9962807217392754998",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "TR-62": {
+      "source_names": [
+        "TR-62 骑士"
+      ],
+      "category": "重甲",
+      "slots": {
+        "Torso_Armor": [
+          {
+            "unit_id": "13530371803696439937",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "648886927254159191",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "7040046837345593857",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "13646914240648719206",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "8454528173283745343",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2750008037955480339",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "9825624991436372247",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "2024478491645629829",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "2204961484602025391",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "13134768170801757877",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "4271683211179006090",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "17180187925239089626",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Head": [
+          {
+            "unit_id": "10683583799272006843",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "B-16": {
+      "source_names": [
+        "B-16 百战老兵"
+      ],
+      "category": "中甲",
+      "slots": {
+        "Torso_Armor": [
+          {
+            "unit_id": "3286754234729990316",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "1769949868322349152",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "16534447055458057688",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "18025254480580733275",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "11475355184270700671",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5315292825954710384",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "7066004653337270514",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "14584676054580543486",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "17786515856343915068",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2567690365343907235",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "4262785967333127230",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "3467853974557819730",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Head": [
+          {
+            "unit_id": "13556064353924354700",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "B-02": {
+      "source_names": [
+        "B-02 阴霾守望者"
+      ],
+      "slots": {
+        "Head": [
+          {
+            "unit_id": "17768137074298696508",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "未命名护甲组 5b38": {
+      "source_names": [
+        "未命名护甲组 5b38"
+      ],
+      "category": "轻甲",
+      "slots": {
+        "Torso_Armor": [
+          {
+            "unit_id": "13288006263957032118",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "15155064046786130869",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "3239487628746626017",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5919293408789770195",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "15045213707568417900",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "1662824609780079078",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "9413183837770847507",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "13691073924984152503",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "4970762227821366081",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "14542991330808644707",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "8423647937619382472",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2387761285565050904",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Head": [
+          {
+            "unit_id": "1921837558101922801",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "共用 SC-30 部件（4214）": {
+      "source_names": [
+        "共用 SC-30 部件（4214）"
+      ],
+      "category": "轻甲",
+      "slots": {
+        "Head": [
+          {
+            "unit_id": "7285925993452441626",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "共用 GS-17 部件（2114）": {
+      "source_names": [
+        "共用 GS-17 部件（2114）"
+      ],
+      "category": "中甲",
+      "slots": {
+        "Torso_Armor": [
+          {
+            "unit_id": "14684567053673185566",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "8488789392483921996",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "14956576135257113903",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "6332614763024891830",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "12397726269034020274",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "13325401663588979046",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftLeg": [
+          {
+            "unit_id": "739067904906629211",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "1728966186440009999",
+            "resource_profile": "Shared"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "12577844554291714652",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5306541474326266398",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "12689228824222154363",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "18066411519308768920",
+            "resource_profile": "Slim"
+          }
+        ]
+      }
+    },
+    "PS-26": {
+      "source_names": [
+        "PS-26 死亡突击队"
+      ],
+      "category": "中甲",
+      "slots": {
+        "LeftLeg": [
+          {
+            "unit_id": "5143678864619154365",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "9548071890089406446",
+            "resource_profile": "Shared"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "4232947477897425421",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "2633926580979195940",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "4236508859332198000",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "1702834557662825543",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "7909497600901689552",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "591373530417816426",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso_Armor": [
+          {
+            "unit_id": "10755637242597844808",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "7969298209603226830",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "2425375896343123029",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "9825249980485770401",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Head": [
+          {
+            "unit_id": "17916957559412421075",
+            "resource_profile": "Shared"
+          },
+          {
+            "unit_id": "13052702407237049110",
+            "resource_profile": "Shared"
+          }
+        ]
+      }
+    },
+    "PS-01": {
+      "source_names": [
+        "PS-01 星际士兵"
+      ],
+      "category": "中甲",
+      "slots": {
+        "LeftLeg": [
+          {
+            "unit_id": "213237534998000808",
+            "resource_profile": "Shared"
+          }
+        ],
+        "RightLeg": [
+          {
+            "unit_id": "7487201991003536872",
+            "resource_profile": "Shared"
+          }
+        ],
+        "Hips": [
+          {
+            "unit_id": "16374941227715317937",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "18003987298686588524",
+            "resource_profile": "Slim"
+          }
+        ],
+        "LeftArm": [
+          {
+            "unit_id": "4386359339195101252",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "11540964452965522988",
+            "resource_profile": "Slim"
+          }
+        ],
+        "RightArm": [
+          {
+            "unit_id": "5930934784789183615",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "5273526718289694991",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso_Armor": [
+          {
+            "unit_id": "12681098783068973029",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "12581561833731951001",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Torso": [
+          {
+            "unit_id": "8254926889568342942",
+            "resource_profile": "Stocky"
+          },
+          {
+            "unit_id": "6089169542065827956",
+            "resource_profile": "Slim"
+          }
+        ],
+        "Head": [
+          {
+            "unit_id": "14866953249886634822",
             "resource_profile": "Shared"
           }
         ]

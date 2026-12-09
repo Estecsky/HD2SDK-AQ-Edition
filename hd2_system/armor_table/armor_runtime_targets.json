@@ -37,6 +37,12 @@
         "BFM-220"
       ],
       "verification": "Exact decimal semantic IDs matched retained equipment registry Unit identities; body and helmet keys joined by Archive. Save/export/visual acceptance remains pending."
+    },
+    "game_26926980": {
+      "ias_commit": "864c893",
+      "encrypted_registry_sha256": "a276b8fb634051d18982ce4392dc72d96ff4ab5227972b66127359c39b4d89a3",
+      "equipment_reference": "Physical archive and equipment-key recipes; native Archive TOCs and central Package dependencies verified against the game stock index. Semantic Units use registered cell and piece type.",
+      "retained_legacy_helmet": "782350ebeb6de6d8"
     }
   },
   "carrier_equipment_key": "4f7fb2bd",
@@ -3642,6 +3648,636 @@
         "db7d59b7166f34ad",
         "86a87a7abfcfc5a4"
       ]
+    },
+    "788df19150915809": {
+      "equipment_key": "8b9ed77d",
+      "display_name": "B-24 执行者",
+      "manifest_label": "A_788DF191",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "01144a44b65471bd",
+        "ca672d99456b3ffe",
+        "64a71fbe6ef75b80",
+        "e15680e4c4a89420",
+        "620f7dcb7f6cd8f2",
+        "f7f232ee26ec35fb",
+        "0387a158d04848f4",
+        "4d09803a20112fe4",
+        "f6d665ef313b5a3c",
+        "a436a94c1a0be4da",
+        "effdfd2386aef629",
+        "3b2875408869343e",
+        "c8444826a3d8f7ee",
+        "9f40a6bdb5e4707f",
+        "23a244c877843da3",
+        "99a130858b3d8ff1",
+        "2f66b9373cb58485",
+        "c82bcd4aaabb6cd3",
+        "49c3b6a9e0367370",
+        "30204ad0fe720352",
+        "5a0ecf345ed340fc",
+        "6f2a7b35937723e3"
+      ]
+    },
+    "1866f762c49358ea": {
+      "equipment_key": "ac0adecd",
+      "display_name": "B-24 执行者",
+      "manifest_label": "A_1866F762",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "01144a44b65471bd",
+        "ca672d99456b3ffe",
+        "64a71fbe6ef75b80",
+        "e15680e4c4a89420",
+        "620f7dcb7f6cd8f2",
+        "f7f232ee26ec35fb",
+        "0387a158d04848f4",
+        "4d09803a20112fe4",
+        "f6d665ef313b5a3c",
+        "a436a94c1a0be4da",
+        "effdfd2386aef629",
+        "3b2875408869343e",
+        "c8444826a3d8f7ee",
+        "9f40a6bdb5e4707f",
+        "23a244c877843da3",
+        "99a130858b3d8ff1",
+        "2f66b9373cb58485",
+        "c82bcd4aaabb6cd3",
+        "49c3b6a9e0367370",
+        "30204ad0fe720352",
+        "5a0ecf345ed340fc",
+        "6f2a7b35937723e3"
+      ]
+    },
+    "d5f85cb5efb44cd2": {
+      "equipment_key": "c2a2375f",
+      "display_name": "SC-37 军团士兵",
+      "manifest_label": "A_D5F85CB5",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "42bb87692b0b7467",
+        "9eafadcee2e85011",
+        "fec169c6262e51ba",
+        "baba082eee7db302",
+        "f3a423328b796841",
+        "b7e1e206340397a0",
+        "e40aa3f8f6141a86",
+        "a72c16d887ca4244",
+        "8f2646ef6dd0c76c",
+        "ebfcf8c39ef75869",
+        "3c92e0613368484a",
+        "db487f9a3f738dc5",
+        "f126565114c5c0b5",
+        "f2715c19b24ecd8b",
+        "914d319a603403c2",
+        "324fb206612ce4f7",
+        "d0007ea2f834da58",
+        "1d490c333759c8ea",
+        "cdfd1d4f8b15cc0d",
+        "16ceb85abeae626e",
+        "72e13525e3216097",
+        "be65eae060a0267c"
+      ]
+    },
+    "c72998936b1d88a2": {
+      "equipment_key": "9bc153c0",
+      "display_name": "SC-37 军团士兵",
+      "manifest_label": "A_C7299893",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "42bb87692b0b7467",
+        "9eafadcee2e85011",
+        "fec169c6262e51ba",
+        "baba082eee7db302",
+        "f3a423328b796841",
+        "b7e1e206340397a0",
+        "e40aa3f8f6141a86",
+        "a72c16d887ca4244",
+        "8f2646ef6dd0c76c",
+        "ebfcf8c39ef75869",
+        "3c92e0613368484a",
+        "db487f9a3f738dc5",
+        "f126565114c5c0b5",
+        "f2715c19b24ecd8b",
+        "914d319a603403c2",
+        "324fb206612ce4f7",
+        "d0007ea2f834da58",
+        "1d490c333759c8ea",
+        "cdfd1d4f8b15cc0d",
+        "16ceb85abeae626e",
+        "72e13525e3216097",
+        "be65eae060a0267c"
+      ]
+    },
+    "681a512c5a5c0de7": {
+      "equipment_key": "135c4274",
+      "display_name": "AF-91 实地化学家",
+      "manifest_label": "A_681A512C",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "330d846c1a93fa1e",
+        "620f7dcb7f6cd8f2",
+        "934a8a7f3b5ab7c0",
+        "b47e3deac9a7ad6a",
+        "c6368c3df2e97da9",
+        "ca672d99456b3ffe",
+        "9f40a6bdb5e4707f",
+        "484592a195e25e29",
+        "3e615e0fb6334cc6",
+        "8388f68ab43053ab",
+        "2a18613ccca0dab0",
+        "f85fa4f5dcc275b8",
+        "b2af14e5ce8ee207",
+        "e7b26be779bdd9e5",
+        "d502e2e7ca7136b7",
+        "0364ca45cf3fb606",
+        "8d902f288e8baec4",
+        "f2fc9b59863f63e4",
+        "f3593e14d20087bc",
+        "698da2bd78a2ea3a",
+        "49c3b6a9e0367370",
+        "f1567f92bbed4b06"
+      ]
+    },
+    "fda9b1496320364e": {
+      "equipment_key": "732693a1",
+      "display_name": "AF-91 实地化学家",
+      "manifest_label": "A_FDA9B149",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "330d846c1a93fa1e",
+        "620f7dcb7f6cd8f2",
+        "934a8a7f3b5ab7c0",
+        "b47e3deac9a7ad6a",
+        "c6368c3df2e97da9",
+        "ca672d99456b3ffe",
+        "9f40a6bdb5e4707f",
+        "484592a195e25e29",
+        "3e615e0fb6334cc6",
+        "8388f68ab43053ab",
+        "2a18613ccca0dab0",
+        "f85fa4f5dcc275b8",
+        "b2af14e5ce8ee207",
+        "e7b26be779bdd9e5",
+        "d502e2e7ca7136b7",
+        "0364ca45cf3fb606",
+        "8d902f288e8baec4",
+        "f2fc9b59863f63e4",
+        "f3593e14d20087bc",
+        "698da2bd78a2ea3a",
+        "49c3b6a9e0367370",
+        "f1567f92bbed4b06"
+      ]
+    },
+    "31d06451a09679f1": {
+      "equipment_key": "076d9aad",
+      "display_name": "FS-05 神射手",
+      "manifest_label": "A_31D06451",
+      "unit_ids": [
+        "ea846ef460cc5ba0",
+        "901fc9c35857dad2",
+        "c4c7a5de567a87fe",
+        "64a71fbe6ef75b80",
+        "7e5111d05840be1a",
+        "e15680e4c4a89420",
+        "74b2e79c1c5af767",
+        "82595b5d94c57343",
+        "db487f9a3f738dc5",
+        "effdfd2386aef629",
+        "d19d17bc42ab9275",
+        "f2715c19b24ecd8b",
+        "8d02a82d0c214171",
+        "e40aa3f8f6141a86",
+        "210fb2f60f8308ea",
+        "99f001cb5a6e7116",
+        "99a130858b3d8ff1",
+        "418b4fb786159bac",
+        "be65eae060a0267c",
+        "3bdfa900f32cd83f",
+        "324fb206612ce4f7",
+        "d0007ea2f834da58",
+        "82595b5d94c57343"
+      ]
+    },
+    "ccac0a57aca3ae92": {
+      "equipment_key": "58dbdacd",
+      "display_name": "FS-05 神射手",
+      "manifest_label": "A_CCAC0A57",
+      "unit_ids": [
+        "ea846ef460cc5ba0",
+        "901fc9c35857dad2",
+        "c4c7a5de567a87fe",
+        "64a71fbe6ef75b80",
+        "7e5111d05840be1a",
+        "e15680e4c4a89420",
+        "74b2e79c1c5af767",
+        "755f0bcd4d36a76d",
+        "f6d665ef313b5a3c",
+        "effdfd2386aef629",
+        "d19d17bc42ab9275",
+        "4d09803a20112fe4",
+        "8d02a82d0c214171",
+        "3b2875408869343e",
+        "210fb2f60f8308ea",
+        "99f001cb5a6e7116",
+        "99a130858b3d8ff1",
+        "418b4fb786159bac",
+        "c82bcd4aaabb6cd3",
+        "3bdfa900f32cd83f",
+        "23a244c877843da3",
+        "30204ad0fe720352",
+        "90b57e547e7ff7bb"
+      ]
+    },
+    "0fecb336be1d287b": {
+      "equipment_key": "a574d33d",
+      "display_name": "UF-84 疑虑克星",
+      "manifest_label": "A_0FECB336",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "b7c2205805973afe",
+        "620f7dcb7f6cd8f2",
+        "845479aa4bae8612",
+        "963fbaf0fa6a7974",
+        "6736fabb9c84b0b8",
+        "ca672d99456b3ffe",
+        "9f40a6bdb5e4707f",
+        "cab2afa7d08c3ae5",
+        "b73a95fbed5912f5",
+        "9c78b642bbbae0dc",
+        "003d21b411d799d4",
+        "b246fd9a5bfd6282",
+        "5bd7ae678e730737",
+        "9c02b2e67e2f389d",
+        "6414e959a1ef90d3",
+        "22f42d02ff8bb0d5",
+        "046ef8f635d3b937",
+        "35a9159a5bbfb4ad",
+        "b3b748b2536ca5b2",
+        "da2dfd8c4e9c2fe0",
+        "49c3b6a9e0367370",
+        "d922e3329ce6c25f"
+      ]
+    },
+    "08e906980c632592": {
+      "equipment_key": "b08e0939",
+      "display_name": "B-16 百战老兵",
+      "manifest_label": "A_08E90698",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "5b38ab7e20b4a1f1": {
+      "equipment_key": "9f212504",
+      "display_name": "未命名护甲组 5b38",
+      "manifest_label": "A_5B38AB7E",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "82a258d3c7c79513",
+        "be007732444b21b7",
+        "ece6042473df5209",
+        "355f3e043ae79114",
+        "3a5f38d8ca6c2c50",
+        "58d759585402bd2e",
+        "74e6cf2b3ac150c8",
+        "7acf2c96b507bdb0",
+        "b73f7840fe41a288",
+        "d0cb562771740c6c",
+        "46ca07b73e5f5713",
+        "44fbb1e8f438cb41",
+        "b8687b4b50530cb6",
+        "2cf4f8d5b5b713e1",
+        "66bcc728a3c4bad2",
+        "fb2534844d614677",
+        "c9d31590346f4463",
+        "2123083d0288f018",
+        "d2519a74a0fb33b5",
+        "17138a2c2db819e6",
+        "92efa0738c71d6f3",
+        "52258dfe5839afd3"
+      ]
+    },
+    "e72aef006e329793": {
+      "equipment_key": "756159e4",
+      "display_name": "SC-30 开路侦察兵（变体 e72a）",
+      "manifest_label": "A_E72AEF00",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "c51d9ddd16869904",
+        "ce88c0a9b4413530",
+        "7106119e06359217",
+        "e70bc24be172cc99",
+        "b176238319690c46",
+        "122b9e48c335d049",
+        "57b443803961ad12",
+        "c11e6b94b9992fb2",
+        "b12095be82fba9f7",
+        "3ef6c21219da3d9a",
+        "e960228e6a54f595",
+        "d0f86cdc6da97013",
+        "2eadcc75244cd758",
+        "8eb5e901613e3f88",
+        "0e762fa666dec837",
+        "1f5701003b6a2961",
+        "ea13b4351811ff8d",
+        "37366ed8f9e950cd",
+        "a4a71544596a10fa",
+        "a66d9b5a14448f73",
+        "f7d3407ba392b39a",
+        "ac712e206f7cb6c2"
+      ]
+    },
+    "bf2208ff6eac2f43": {
+      "equipment_key": "250fd6c1",
+      "display_name": "B-01 战术（附加变体 1）",
+      "manifest_label": "A_BF2208FF",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "e102d5fe68e16e5f": {
+      "equipment_key": "1d0e3431",
+      "display_name": "B-01 战术（附加变体 2）",
+      "manifest_label": "A_E102D5FE",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "d184206b2e0a0168": {
+      "equipment_key": "708451e9",
+      "display_name": "B-01 战术（附加变体 3）",
+      "manifest_label": "A_D184206B",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "b4603645991ffd36": {
+      "equipment_key": "d59566d5",
+      "display_name": "B-01 战术（附加变体 4）",
+      "manifest_label": "A_B4603645",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "6e4c490cf89b5a3c": {
+      "equipment_key": "1369b95b",
+      "display_name": "B-01 战术（附加变体 5）",
+      "manifest_label": "A_6E4C490C",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "ca672d99456b3ffe",
+        "01144a44b65471bd",
+        "79740c9dbb23a2d8",
+        "f7f232ee26ec35fb",
+        "9ef5adcfb96fdc57",
+        "620f7dcb7f6cd8f2",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "9f40a6bdb5e4707f",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "29b877b122acc704",
+        "0387a158d04848f4",
+        "2d9ce590011788ac",
+        "49c3b6a9e0367370",
+        "34bebf638031371a",
+        "2f66b9373cb58485",
+        "fa269172bd08695b",
+        "23a244c877843da3",
+        "18902007139a6060",
+        "30204ad0fe720352",
+        "293d8135eb95873b"
+      ]
+    },
+    "2114ebf84a977c4c": {
+      "equipment_key": "1348e7c7",
+      "display_name": "共用 GS-17 部件（2114）",
+      "manifest_label": "A_2114EBF8",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "17fe85960b6b290f",
+        "0a41b25800da105b",
+        "1c900f38124d3cf9",
+        "3030b5fa329a86fc",
+        "fdb5e2d79fb72aa8",
+        "4beb1d7ed20cfbb8",
+        "cf906ec06e15c52f",
+        "ae8d7afb5aa39a5c",
+        "ac0d925b104d3db2",
+        "b01932629d68be7b",
+        "5fbaad85fe2fc9cc",
+        "cbca0feee298411e",
+        "89ee14d4d5d19b3e",
+        "2844ff78f911bd06",
+        "63207fa662e4087b",
+        "dea0a51f5aaccf71",
+        "51511e88c5d7858c",
+        "57e1f793497e3fb6",
+        "b8ed5636479ed166",
+        "49a49f5b0b18421e",
+        "75ce3cfa181bb04c",
+        "fab8c98e8e6ca698",
+        "8cbbfdfd26f3470a",
+        "77bdf58afc8da9f5",
+        "072837478929b018"
+      ]
+    },
+    "c67938d0bbe8dcce": {
+      "equipment_key": "e9add047",
+      "display_name": "AF-02 危害大师（变体）",
+      "manifest_label": "A_C67938D0",
+      "unit_ids": [
+        "3c33cf10a26cbb3e",
+        "793cf7d28c60abba",
+        "9588c31de55d589c",
+        "f6f783e1679ba0fd",
+        "4b330e182efa97d7",
+        "0377ea04bcbd7319",
+        "01b741a724fd9bb3",
+        "02c978264cdcccad",
+        "0591971af87d0cba",
+        "bf8705ecd2ca0f4d",
+        "313b659dae09baf8",
+        "1ccf60368c982619",
+        "df79659381244c7e",
+        "174d1dceb75d16d4",
+        "c1141b792c1b621a",
+        "2561cf7eaa414b22",
+        "621e504bf1099345",
+        "69ad165d13a46ff1",
+        "467e0128cfe5d015",
+        "09ad5784b873e58f",
+        "e57c8480dc00f68b",
+        "b747fdabdfd84b97"
+      ]
+    },
+    "78a6fcad5c8857b8": {
+      "equipment_key": "60b4236e",
+      "display_name": "PS-26 死亡突击队",
+      "manifest_label": "A_78A6FCAD",
+      "unit_ids": [
+        "3f948f3bad772781",
+        "95b195a2b3391015",
+        "476204accc4f2bbd",
+        "848190cbd2abefee",
+        "3abe734dd4f6320d",
+        "7a8d11f89096c638",
+        "715e0f7011de4e61",
+        "3acb1a5c904a7e70",
+        "6dc42e29658cb0d0",
+        "9543b3161a01a748",
+        "21a8aa870c539455",
+        "4ee73fa1b7b3f0e0",
+        "248d96452fb96024",
+        "1fe514c97375b50e",
+        "5dcb278d911349b3",
+        "17a1af0218c08c47",
+        "0834fb17ba1f636a",
+        "6e98a27f9c8e8cce",
+        "885a4ccd04449ca1",
+        "afedd6349367bd7b"
+      ]
+    },
+    "7199e510dc72bc54": {
+      "equipment_key": "6c1e0eec",
+      "display_name": "PS-01 星际士兵",
+      "manifest_label": "A_7199E510",
+      "unit_ids": [
+        "78f65d77bbdfe8b7",
+        "f40f8638a4a94a53",
+        "0c9f8d8827d20bd4",
+        "8c0410b9f3cd4fb3",
+        "02f592688655f4a8",
+        "67e7e28abb5cfde8",
+        "d899cf0949bbaa02",
+        "e33f7a49d7ded0b1",
+        "13e359cb71e138df",
+        "628f1139ffe795f8",
+        "3cdf7a943df0f044",
+        "524ee9c3695dfc7f",
+        "3032181aa84c7a4f",
+        "affc5027e676e7e5",
+        "728f6445038a939e",
+        "e0a7265a2264d857",
+        "f9db030f16dbd66c",
+        "6f5c111ccc66b40c",
+        "b377e3571adae0a0",
+        "a029be05f86b9e2c",
+        "492f549c2530510f",
+        "ae9aafd3eb348999",
+        "e7fe901905e46208",
+        "5481136fcbf63074"
+      ]
     }
   },
   "remote_reference_targets": {
@@ -6531,7 +7167,10 @@
           "9218531933160665093",
           "3322558420694908133"
         ],
-        "Torso_Armor": [],
+        "Torso_Armor": [
+          "5260806019143914895",
+          "6828164968266665696"
+        ],
         "Torso": [
           "2833010837202909115",
           "13997665763946769915"
@@ -6547,7 +7186,9 @@
         "7feecdf38aa2f005",
         "2e1c1947ab00bce5",
         "2750e058b44fb7bb",
-        "c241b2d978b1adfb"
+        "c241b2d978b1adfb",
+        "49022333934f558f",
+        "5ec283dc894d0ee0"
       ],
       "unclassified_parts": {
         "右肩甲（健壮）": [
@@ -12086,8 +12727,8 @@
           "3625311965526418679"
         ],
         "Torso_Armor": [
-          "16655121911004842792",
-          "14319092117927190347"
+          "10160868620731761009",
+          "4314352789589121087"
         ],
         "Torso": [
           "17469845694982311307",
@@ -12103,8 +12744,8 @@
         "901fc9c35857dad2",
         "db487f9a3f738dc5",
         "324fb206612ce4f7",
-        "e722e122ac44cb28",
-        "c6b7a26a5b255f4b",
+        "8d02a82d0c214171",
+        "3bdfa900f32cd83f",
         "f2715c19b24ecd8b",
         "be65eae060a0267c"
       ],
@@ -13162,10 +13803,10 @@
           "7131196512039052474"
         ],
         "RightLeg": [
-          "17758403945254137911"
+          "11862480286096784550"
         ],
         "LeftLeg": [
-          "11862480286096784550"
+          "17758403945254137911"
         ],
         "LeftArm": [
           "2674845926933176218",
@@ -15144,6 +15785,2994 @@
       "archive_units_verified": true,
       "equipment_keys": [
         "8f8192c1"
+      ]
+    },
+    "33cecc4e485ea3c4": {
+      "display_name": "B-24 执行者",
+      "armor_code": "B-24",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "11832831215282152666",
+          "8010350357269390307"
+        ],
+        "Torso": [
+          "5551109002845302756",
+          "14423847952159829203"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "a436a94c1a0be4da",
+        "6f2a7b35937723e3",
+        "4d09803a20112fe4",
+        "c82bcd4aaabb6cd3",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "23a244c877843da3",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "3b2875408869343e",
+        "49c3b6a9e0367370",
+        "4d09803a20112fe4",
+        "5a0ecf345ed340fc",
+        "620f7dcb7f6cd8f2",
+        "64a71fbe6ef75b80",
+        "6f2a7b35937723e3",
+        "99a130858b3d8ff1",
+        "9f40a6bdb5e4707f",
+        "a436a94c1a0be4da",
+        "c82bcd4aaabb6cd3",
+        "c8444826a3d8f7ee",
+        "ca672d99456b3ffe",
+        "e15680e4c4a89420",
+        "effdfd2386aef629",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "803276ce"
+      ]
+    },
+    "5717aeb23774a749": {
+      "display_name": "BFM-16",
+      "armor_code": "BFM-16",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "686896287832200280",
+          "14109944451301901910"
+        ],
+        "Torso": [
+          "9018371140088322630",
+          "14648331061129643546"
+        ],
+        "Hips": [
+          "6466899770347251079",
+          "5116057676526503851"
+        ],
+        "LeftLeg": [
+          "5499417346089308713"
+        ],
+        "RightLeg": [
+          "484080661884422852"
+        ],
+        "LeftArm": [
+          "9309670672402228586",
+          "9116471020564817216"
+        ],
+        "RightArm": [
+          "13675456386689139863",
+          "115959430874088149"
+        ]
+      },
+      "unit_ids": [
+        "09885888d1c5d458",
+        "c3d097b884580656",
+        "7d27b0c541995a46",
+        "cb49537d6af4061a",
+        "59bf0b13f99a6587",
+        "46ffe359cbc5c7ab",
+        "4c51daf069465229",
+        "06b7cccc1641cac4",
+        "81329826dc68256a",
+        "7e84361791e8a540",
+        "bdc8fb20c5f40497",
+        "019bf87ced9b42d5"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "019bf87ced9b42d5",
+        "06b7cccc1641cac4",
+        "09885888d1c5d458",
+        "424143c543636a11",
+        "46ffe359cbc5c7ab",
+        "4c51daf069465229",
+        "54831952234fea57",
+        "59bf0b13f99a6587",
+        "6b0d148090f6b52f",
+        "770b466034a04cd6",
+        "7d27b0c541995a46",
+        "7e84361791e8a540",
+        "81329826dc68256a",
+        "8c32888a761744de",
+        "8ecc77a7baf2d033",
+        "b14ff7f93ec6836d",
+        "bdc8fb20c5f40497",
+        "c3d097b884580656",
+        "cb49537d6af4061a",
+        "de098373dce0621b",
+        "e1b01f83f9199fd0"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "8c6ae37c"
+      ]
+    },
+    "0c206dbe38b89339": {
+      "display_name": "BFM-77",
+      "armor_code": "BFM-77",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "1028902737080060998",
+          "3477654628113766466"
+        ],
+        "Torso": [
+          "7982102624158097172",
+          "8378975608170071791"
+        ],
+        "Hips": [
+          "12324442928154689978",
+          "7020059899917908820"
+        ],
+        "LeftLeg": [
+          "9038387536216756164"
+        ],
+        "RightLeg": [
+          "16560523663813285012"
+        ],
+        "LeftArm": [
+          "17050650742259690578",
+          "3786904610753079204"
+        ],
+        "RightArm": [
+          "8173833923065563886",
+          "14344917972233868704"
+        ]
+      },
+      "unit_ids": [
+        "0e47659688158c46",
+        "30431c757836d842",
+        "6ec6200bb1a81f14",
+        "744819ec02a3c6ef",
+        "ab09378ba33c41ba",
+        "616c4348fc923b54",
+        "7d6ecd93a6848fc4",
+        "e5d2cc87e40a9494",
+        "eca0148309a3ac52",
+        "348dc9adfa39e7a4",
+        "716f4aa56d5c4aee",
+        "c71362e4a31dd5a0"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "0d06c96c1662f8d5",
+        "0e47659688158c46",
+        "24be1c8e486a5372",
+        "30431c757836d842",
+        "348dc9adfa39e7a4",
+        "391286297688ddc2",
+        "3ada3447bfd81059",
+        "616c4348fc923b54",
+        "6ec6200bb1a81f14",
+        "716f4aa56d5c4aee",
+        "744819ec02a3c6ef",
+        "7d6ecd93a6848fc4",
+        "80ebe16e6a286304",
+        "8eea1853cf064ac5",
+        "998b1ed8d8221c2f",
+        "a50d91efe81897d8",
+        "ab09378ba33c41ba",
+        "bceec3855b670337",
+        "c71362e4a31dd5a0",
+        "dcd27935f08e1fa3",
+        "e5d2cc87e40a9494",
+        "eca0148309a3ac52"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "3412f5e4"
+      ]
+    },
+    "5ad0c7bf483d382a": {
+      "display_name": "BFM-220",
+      "armor_code": "BFM-220",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "7217426848195529434",
+          "16817835613676333134"
+        ],
+        "Torso": [
+          "11777884449252189211",
+          "10708046350905731873"
+        ],
+        "Hips": [
+          "12954458403102269257",
+          "7664169494082307623"
+        ],
+        "LeftLeg": [
+          "6442600054129985692"
+        ],
+        "RightLeg": [
+          "12776164901931005166"
+        ],
+        "LeftArm": [
+          "10315729815759886077",
+          "16525781501907239653"
+        ],
+        "RightArm": [
+          "18302902297330406780",
+          "17313575811376189197"
+        ]
+      },
+      "unit_ids": [
+        "6429737a970fcada",
+        "e964f462cc17684e",
+        "a37373813346241b",
+        "949a9f6c28276b21",
+        "b3c77b482e7c1f49",
+        "6a5c998c61294627",
+        "5968b69d6854889c",
+        "b14e0e498b6934ee",
+        "8f28d59cc34616fd",
+        "e5575eb7f8e702e5",
+        "fe00f8aa9f0f557c",
+        "f0462d781cdf8f0d"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "0afe47221b85e48a",
+        "137d35fabc152cdf",
+        "41085162a7ab8e90",
+        "4618b2c9eb176c91",
+        "4e28cada328d5b84",
+        "5968b69d6854889c",
+        "5bf3f4d3c3e62720",
+        "5c0eaedefa81dcc2",
+        "623c5fd06db8c39f",
+        "6429737a970fcada",
+        "6a5c998c61294627",
+        "7ecb4bb1ceace742",
+        "8f28d59cc34616fd",
+        "8f8ecfbfbbcc9b93",
+        "949a9f6c28276b21",
+        "a37373813346241b",
+        "b14e0e498b6934ee",
+        "b3c77b482e7c1f49",
+        "b67d35ea17020a77",
+        "e5575eb7f8e702e5",
+        "e964f462cc17684e",
+        "eb333b12f792a113",
+        "f0462d781cdf8f0d",
+        "fe00f8aa9f0f557c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "f8b8cf9b"
+      ]
+    },
+    "7dc940635e3dd573": {
+      "display_name": "TR-7 形象大使",
+      "armor_code": "TR-7",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "8a957897"
+      ]
+    },
+    "c04df62c527e2761": {
+      "display_name": "TR-9 民主骑兵",
+      "armor_code": "TR-9",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "13479775079673153351",
+          "17109110259522981"
+        ],
+        "Torso": [
+          "12240217426797915346",
+          "7223159538423864339"
+        ],
+        "Hips": [
+          "9443346763516984307",
+          "2908629959694992805"
+        ],
+        "LeftLeg": [
+          "2681279642256856572"
+        ],
+        "RightLeg": [
+          "17589788489833334031"
+        ],
+        "LeftArm": [
+          "15482252207505372814",
+          "12033550804823672618"
+        ],
+        "RightArm": [
+          "6417375697450829181",
+          "9181702914541060273"
+        ]
+      },
+      "unit_ids": [
+        "bb11c8041c14c747",
+        "003cc8a527711da5",
+        "a9ddfce5f1d5ecd2",
+        "643dd1548bba9c13",
+        "830d81d93243bbf3",
+        "285d8789aaadc5a5",
+        "2535d1a0ec34d5fc",
+        "f41b7b6fd2c5450f",
+        "d6dc025aaf5d768e",
+        "a6ffc2b35421872a",
+        "590f193234c8057d",
+        "7f6bf6276e6380b1"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "003cc8a527711da5",
+        "1e25daeb99b1a917",
+        "2535d1a0ec34d5fc",
+        "285d8789aaadc5a5",
+        "4d2f00b6c4929f00",
+        "512399e005614901",
+        "590f193234c8057d",
+        "5ade28b770d44f2f",
+        "643dd1548bba9c13",
+        "7305fdf48136c05c",
+        "7354a5ae1106229e",
+        "7f6bf6276e6380b1",
+        "830d81d93243bbf3",
+        "a6ffc2b35421872a",
+        "a9ddfce5f1d5ecd2",
+        "b88e528020c56e92",
+        "bb11c8041c14c747",
+        "d0bc7d17dad302d9",
+        "d6dc025aaf5d768e",
+        "dd25333bdf5f0143",
+        "f19f70af86f4cdb0",
+        "f41b7b6fd2c5450f"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "940716d6"
+      ]
+    },
+    "4574fd34bddba5c4": {
+      "display_name": "TR-40 金鹰",
+      "armor_code": "TR-40",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "1c089a28"
+      ]
+    },
+    "08241ba732c97a9d": {
+      "display_name": "TR-62 骑士",
+      "armor_code": "TR-62",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "13530371803696439937",
+          "648886927254159191"
+        ],
+        "Torso": [
+          "7040046837345593857",
+          "13646914240648719206"
+        ],
+        "Hips": [
+          "8454528173283745343",
+          "2750008037955480339"
+        ],
+        "LeftLeg": [
+          "9825624991436372247"
+        ],
+        "RightLeg": [
+          "2024478491645629829"
+        ],
+        "LeftArm": [
+          "2204961484602025391",
+          "13134768170801757877"
+        ],
+        "RightArm": [
+          "4271683211179006090",
+          "17180187925239089626"
+        ]
+      },
+      "unit_ids": [
+        "bbc58977ee49a281",
+        "09014f38ee60ff57",
+        "61b3454c7e18aa01",
+        "bd6394328a162b66",
+        "75548494601c1e3f",
+        "2629fdbd87ce2b13",
+        "885ba1df0ec3f917",
+        "1c18647645f4d585",
+        "1e9998c9b11f25af",
+        "b648120f73befeb5",
+        "3b48113f8b53188a",
+        "ee6c49e4ba54c9da"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "09014f38ee60ff57",
+        "0a376e540af99f43",
+        "1935361d31abd418",
+        "1c18647645f4d585",
+        "1e9998c9b11f25af",
+        "218c3935a336ccb1",
+        "2629fdbd87ce2b13",
+        "3b48113f8b53188a",
+        "61b3454c7e18aa01",
+        "75548494601c1e3f",
+        "885ba1df0ec3f917",
+        "93a4d4a410d3610d",
+        "a7b4b27f976d00bb",
+        "a84c46733a9c13bf",
+        "b648120f73befeb5",
+        "b9edc747cbc1d2f1",
+        "bbc58977ee49a281",
+        "bd6394328a162b66",
+        "c63854ee23fce110",
+        "ee6c49e4ba54c9da",
+        "ee81c2da1250fc41",
+        "eea2dc13231e88f5"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "7346edc6"
+      ]
+    },
+    "5dc26abb2113cda5": {
+      "display_name": "AF-02 危害大师头盔",
+      "armor_code": "AF-02",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "4865030268636470400"
+        ]
+      },
+      "unit_ids": [
+        "43840f40d7999c80"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "43840f40d7999c80"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "4db09ca4"
+      ]
+    },
+    "75a21fc49f80fb9c": {
+      "display_name": "AF-91 实地化学家头盔（原生变体 01）",
+      "armor_code": "AF-91",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "14733069420597479532"
+        ]
+      },
+      "unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "8c6b78e3"
+      ]
+    },
+    "7ae5a2f32d6f24f1": {
+      "display_name": "AF-91 实地化学家头盔（原生变体 02）",
+      "armor_code": "AF-91",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "14733069420597479532"
+        ]
+      },
+      "unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "0fb65a0e"
+      ]
+    },
+    "3fc1a4041b22131e": {
+      "display_name": "AF-91 实地化学家头盔（原生变体 03）",
+      "armor_code": "AF-91",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "14733069420597479532"
+        ]
+      },
+      "unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "cc76609431e2086c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "f6ae9439"
+      ]
+    },
+    "1a9e30964b6b9812": {
+      "display_name": "AF-91 实地化学家头盔（原生变体 04）",
+      "armor_code": "AF-91",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "14057621012047117219"
+        ]
+      },
+      "unit_ids": [
+        "c316b3d47a22bba3"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "c316b3d47a22bba3"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "fe3437e9"
+      ]
+    },
+    "8978807640a47498": {
+      "display_name": "B-01 战术头盔（原生变体 01）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "4f6ccd6c"
+      ]
+    },
+    "e5fe990d7d56cd2e": {
+      "display_name": "B-01 战术头盔（原生变体 02）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "69b2ec39"
+      ]
+    },
+    "3cd03a1159968eb5": {
+      "display_name": "B-01 战术头盔（原生变体 07）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "e207c84a"
+      ]
+    },
+    "3ee85c0f44ad92cc": {
+      "display_name": "B-01 战术头盔（原生变体 08）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "10707d29"
+      ]
+    },
+    "cd08c722235e75cc": {
+      "display_name": "B-01 战术头盔（原生变体 09）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "b638f3c4"
+      ]
+    },
+    "9a37b0e0df207c60": {
+      "display_name": "B-01 战术头盔（原生变体 10）",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "843df174"
+      ]
+    },
+    "5fdb046d58a7c28b": {
+      "display_name": "BFM-16",
+      "armor_code": "BFM-16",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "8231563669120423652"
+        ]
+      },
+      "unit_ids": [
+        "723c638b5bef16e4"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "723c638b5bef16e4"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "2d61f0f9"
+      ]
+    },
+    "16bf8d02fa2801b8": {
+      "display_name": "BFM-77",
+      "armor_code": "BFM-77",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "11399809443524213956"
+        ]
+      },
+      "unit_ids": [
+        "9e34424a44677cc4"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "9e34424a44677cc4"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "ede9d6b7"
+      ]
+    },
+    "9fcde56b5a3667f2": {
+      "display_name": "BFM-220",
+      "armor_code": "BFM-220",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "4281047719218373011"
+        ]
+      },
+      "unit_ids": [
+        "3b695637fa81e193"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "3b695637fa81e193"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "37c61642"
+      ]
+    },
+    "e4a1da534bac818e": {
+      "display_name": "FS-05 神射手头盔（原生变体 01）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "0f41a67e"
+      ]
+    },
+    "c0dc0a7c8fc55214": {
+      "display_name": "FS-05 神射手头盔（原生变体 02）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "7b6406da"
+      ]
+    },
+    "8008eb7a0eccbcc1": {
+      "display_name": "FS-05 神射手头盔（原生变体 03）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "36456057"
+      ]
+    },
+    "e9809fc724be99c6": {
+      "display_name": "FS-05 神射手头盔（原生变体 05）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "d915a671"
+      ]
+    },
+    "8676515e7b30ed3d": {
+      "display_name": "FS-05 神射手头盔（原生变体 06）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "e417ae7b"
+      ]
+    },
+    "0e220545432c3676": {
+      "display_name": "FS-05 神射手头盔（原生变体 07）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "4452e375"
+      ]
+    },
+    "52b63b45c7a6dbac": {
+      "display_name": "FS-05 神射手头盔（原生变体 08）",
+      "armor_code": "FS-05",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "18429449806859828280"
+        ]
+      },
+      "unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ffc28ef4b7c57c38"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "0c0af708"
+      ]
+    },
+    "ac3d44f70c5fa23b": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 01）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "7fa29b61"
+      ]
+    },
+    "aee084ead49d7542": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 02）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "db7db6aa"
+      ]
+    },
+    "cceca27fd7bc742e": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 04）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "8507bb35"
+      ]
+    },
+    "ee8dcc850d7a793b": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 05）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "020a57a8"
+      ]
+    },
+    "1523cd5b1924c862": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 06）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "52045a9b"
+      ]
+    },
+    "0845a15bbb31dcc6": {
+      "display_name": "SC-30 开拓者侦察兵头盔（原生变体 07）",
+      "armor_code": "SC-30",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "782087b2"
+      ]
+    },
+    "89f78c9443bffe9c": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 01）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "5c1a87d2"
+      ]
+    },
+    "770f67630b1b3292": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 02）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "68aa2d85"
+      ]
+    },
+    "155c93418f2c6a72": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 04）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "126f9cb6"
+      ]
+    },
+    "f85a77eace8afa7a": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 05）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "0542e6f1"
+      ]
+    },
+    "304313b88483ef47": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 06）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "b6a2f46a"
+      ]
+    },
+    "adabc9debb6e2bfc": {
+      "display_name": "SC-34 深入敌阵头盔（原生变体 07）",
+      "armor_code": "SC-34",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "15567352184674080261"
+        ]
+      },
+      "unit_ids": [
+        "d80a585524e65605"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "d80a585524e65605"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "a2f4f328"
+      ]
+    },
+    "bb23cba9b7524c91": {
+      "display_name": "SC-37 军团士兵头盔（原生变体 01）",
+      "armor_code": "SC-37",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "2123465521732463246"
+        ]
+      },
+      "unit_ids": [
+        "1d7810a433a72a8e"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "1d7810a433a72a8e"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "e406ced0"
+      ]
+    },
+    "0d7bc50b425c1daa": {
+      "display_name": "SC-37 军团士兵头盔（原生变体 03）",
+      "armor_code": "SC-37",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "2123465521732463246"
+        ]
+      },
+      "unit_ids": [
+        "1d7810a433a72a8e"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "1d7810a433a72a8e"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "44d93620"
+      ]
+    },
+    "a0ce7d80e81fc62e": {
+      "display_name": "TR-7 形象大使头盔",
+      "armor_code": "TR-7",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "35e8934f"
+      ]
+    },
+    "7cec1f264535f3c8": {
+      "display_name": "TR-9 民主骑兵头盔",
+      "armor_code": "TR-9",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "3148179888321948003"
+        ]
+      },
+      "unit_ids": [
+        "2bb094edbc756963"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "2bb094edbc756963"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "eeb4c2de"
+      ]
+    },
+    "c19663a7f34f88fc": {
+      "display_name": "TR-40 金鹰头盔",
+      "armor_code": "TR-40",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "f9d912a7"
+      ]
+    },
+    "fe98ed69982d30b3": {
+      "display_name": "TR-62 骑士头盔",
+      "armor_code": "TR-62",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "10683583799272006843"
+        ]
+      },
+      "unit_ids": [
+        "9443b6dc83b9e4bb"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "9443b6dc83b9e4bb"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "3313a0ec"
+      ]
+    },
+    "88b7d737b6e62cc0": {
+      "display_name": "UF-84 疑虑克星头盔（原生变体 01）",
+      "armor_code": "UF-84",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "2848319129973786871"
+        ]
+      },
+      "unit_ids": [
+        "278743285d0988f7"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "278743285d0988f7"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "12832e96"
+      ]
+    },
+    "1866f762c49358ea": {
+      "display_name": "B-24 执行者",
+      "armor_code": "B-24",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "11832831215282152666",
+          "8010350357269390307"
+        ],
+        "Torso": [
+          "5551109002845302756",
+          "14423847952159829203"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "a436a94c1a0be4da",
+        "6f2a7b35937723e3",
+        "4d09803a20112fe4",
+        "c82bcd4aaabb6cd3",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "23a244c877843da3",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "3b2875408869343e",
+        "49c3b6a9e0367370",
+        "4d09803a20112fe4",
+        "5a0ecf345ed340fc",
+        "620f7dcb7f6cd8f2",
+        "64a71fbe6ef75b80",
+        "6f2a7b35937723e3",
+        "99a130858b3d8ff1",
+        "9f40a6bdb5e4707f",
+        "a436a94c1a0be4da",
+        "c82bcd4aaabb6cd3",
+        "c8444826a3d8f7ee",
+        "ca672d99456b3ffe",
+        "e15680e4c4a89420",
+        "effdfd2386aef629",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "ac0adecd"
+      ]
+    },
+    "ccac0a57aca3ae92": {
+      "display_name": "FS-05 神射手",
+      "armor_code": "FS-05",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "10160868620731761009",
+          "4314352789589121087"
+        ],
+        "Torso": [
+          "5551109002845302756",
+          "14423847952159829203"
+        ],
+        "Hips": [
+          "15104254822610342517",
+          "4722956283875269548"
+        ],
+        "LeftLeg": [
+          "10385241106577611474"
+        ],
+        "RightLeg": [
+          "9102075908423990810"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "8d02a82d0c214171",
+        "3bdfa900f32cd83f",
+        "4d09803a20112fe4",
+        "c82bcd4aaabb6cd3",
+        "d19d17bc42ab9275",
+        "418b4fb786159bac",
+        "901fc9c35857dad2",
+        "7e5111d05840be1a",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "210fb2f60f8308ea",
+        "23a244c877843da3",
+        "30204ad0fe720352",
+        "3b2875408869343e",
+        "3bdfa900f32cd83f",
+        "418b4fb786159bac",
+        "4d09803a20112fe4",
+        "64a71fbe6ef75b80",
+        "74b2e79c1c5af767",
+        "755f0bcd4d36a76d",
+        "7e5111d05840be1a",
+        "8d02a82d0c214171",
+        "901fc9c35857dad2",
+        "90b57e547e7ff7bb",
+        "99a130858b3d8ff1",
+        "99f001cb5a6e7116",
+        "c4c7a5de567a87fe",
+        "c82bcd4aaabb6cd3",
+        "d19d17bc42ab9275",
+        "e15680e4c4a89420",
+        "effdfd2386aef629",
+        "f6d665ef313b5a3c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "58dbdacd"
+      ]
+    },
+    "0fecb336be1d287b": {
+      "display_name": "UF-84 疑虑克星",
+      "armor_code": "UF-84",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "17207030856522196",
+          "319466359938595127"
+        ],
+        "Torso": [
+          "6617949937239000887",
+          "15646317861958763103"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "12846233826531041922",
+          "7211645474505199827"
+        ],
+        "RightArm": [
+          "11241744322899425437",
+          "2518687582507479253"
+        ]
+      },
+      "unit_ids": [
+        "003d21b411d799d4",
+        "046ef8f635d3b937",
+        "5bd7ae678e730737",
+        "d922e3329ce6c25f",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "b246fd9a5bfd6282",
+        "6414e959a1ef90d3",
+        "9c02b2e67e2f389d",
+        "22f42d02ff8bb0d5"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "003d21b411d799d4",
+        "046ef8f635d3b937",
+        "22f42d02ff8bb0d5",
+        "35a9159a5bbfb4ad",
+        "49c3b6a9e0367370",
+        "5bd7ae678e730737",
+        "620f7dcb7f6cd8f2",
+        "6414e959a1ef90d3",
+        "6736fabb9c84b0b8",
+        "845479aa4bae8612",
+        "963fbaf0fa6a7974",
+        "9c02b2e67e2f389d",
+        "9c78b642bbbae0dc",
+        "9f40a6bdb5e4707f",
+        "b246fd9a5bfd6282",
+        "b3b748b2536ca5b2",
+        "b73a95fbed5912f5",
+        "b7c2205805973afe",
+        "ca672d99456b3ffe",
+        "cab2afa7d08c3ae5",
+        "d922e3329ce6c25f",
+        "da2dfd8c4e9c2fe0"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "a574d33d"
+      ]
+    },
+    "08e906980c632592": {
+      "display_name": "B-16 百战老兵",
+      "armor_code": "B-16",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "b08e0939"
+      ]
+    },
+    "687636554fbf6a46": {
+      "display_name": "B-16 百战老兵头盔",
+      "armor_code": "B-16",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "95ac1cfd"
+      ]
+    },
+    "782350ebeb6de6d8": {
+      "display_name": "B-02 阴霾守望者头盔",
+      "armor_code": "B-02",
+      "domain": "HELMET",
+      "archive_evidence": "Legacy helmet Unit recorded by stock index; native Package absent in game 26926980",
+      "runtime_binding_verified": false,
+      "semantic_unit_ids": {
+        "Head": [
+          "17768137074298696508"
+        ]
+      },
+      "unit_ids": [
+        "f6951a878a05b33c"
+      ],
+      "unclassified_parts": {},
+      "archive_units_verified": false,
+      "equipment_keys": [
+        "7451baa3"
+      ]
+    },
+    "5b38ab7e20b4a1f1": {
+      "display_name": "未命名护甲组 5b38",
+      "armor_code": "未命名护甲组 5b38",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "13288006263957032118",
+          "15155064046786130869"
+        ],
+        "Torso": [
+          "3239487628746626017",
+          "5919293408789770195"
+        ],
+        "Hips": [
+          "15045213707568417900",
+          "1662824609780079078"
+        ],
+        "LeftLeg": [
+          "9413183837770847507"
+        ],
+        "RightLeg": [
+          "13691073924984152503"
+        ],
+        "LeftArm": [
+          "4970762227821366081",
+          "14542991330808644707"
+        ],
+        "RightArm": [
+          "8423647937619382472",
+          "2387761285565050904"
+        ]
+      },
+      "unit_ids": [
+        "b8687b4b50530cb6",
+        "d2519a74a0fb33b5",
+        "2cf4f8d5b5b713e1",
+        "52258dfe5839afd3",
+        "d0cb562771740c6c",
+        "17138a2c2db819e6",
+        "82a258d3c7c79513",
+        "be007732444b21b7",
+        "44fbb1e8f438cb41",
+        "c9d31590346f4463",
+        "74e6cf2b3ac150c8",
+        "2123083d0288f018"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "17138a2c2db819e6",
+        "2123083d0288f018",
+        "2cf4f8d5b5b713e1",
+        "355f3e043ae79114",
+        "3a5f38d8ca6c2c50",
+        "44fbb1e8f438cb41",
+        "46ca07b73e5f5713",
+        "52258dfe5839afd3",
+        "58d759585402bd2e",
+        "66bcc728a3c4bad2",
+        "74e6cf2b3ac150c8",
+        "7acf2c96b507bdb0",
+        "82a258d3c7c79513",
+        "92efa0738c71d6f3",
+        "b73f7840fe41a288",
+        "b8687b4b50530cb6",
+        "be007732444b21b7",
+        "c9d31590346f4463",
+        "d0cb562771740c6c",
+        "d2519a74a0fb33b5",
+        "ece6042473df5209",
+        "fb2534844d614677"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "9f212504"
+      ]
+    },
+    "c926637abbe0eaf1": {
+      "display_name": "未命名护甲组 5b38头盔",
+      "armor_code": "未命名护甲组 5b38",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "1921837558101922801"
+        ]
+      },
+      "unit_ids": [
+        "1aabbd13a6ab53f1"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "1aabbd13a6ab53f1"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "a57e78ba"
+      ]
+    },
+    "e72aef006e329793": {
+      "display_name": "SC-30 开路侦察兵（变体 e72a）",
+      "armor_code": "SC-30",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "4537027057621286298",
+          "16867023169562738573"
+        ],
+        "Torso": [
+          "16816479003666085269",
+          "11992412193946898291"
+        ],
+        "Hips": [
+          "15057905048101679123",
+          "1042072755519801399"
+        ],
+        "LeftLeg": [
+          "14882356803751982384"
+        ],
+        "RightLeg": [
+          "16648614078665903257"
+        ],
+        "LeftArm": [
+          "10283381516306104200",
+          "11864475126632943866"
+        ],
+        "RightArm": [
+          "3363569300207884120",
+          "3978489199013220557"
+        ]
+      },
+      "unit_ids": [
+        "3ef6c21219da3d9a",
+        "ea13b4351811ff8d",
+        "e960228e6a54f595",
+        "a66d9b5a14448f73",
+        "d0f86cdc6da97013",
+        "0e762fa666dec837",
+        "ce88c0a9b4413530",
+        "e70bc24be172cc99",
+        "8eb5e901613e3f88",
+        "a4a71544596a10fa",
+        "2eadcc75244cd758",
+        "37366ed8f9e950cd"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "0e762fa666dec837",
+        "122b9e48c335d049",
+        "1f5701003b6a2961",
+        "2eadcc75244cd758",
+        "37366ed8f9e950cd",
+        "3ef6c21219da3d9a",
+        "57b443803961ad12",
+        "7106119e06359217",
+        "8eb5e901613e3f88",
+        "a4a71544596a10fa",
+        "a66d9b5a14448f73",
+        "ac712e206f7cb6c2",
+        "b12095be82fba9f7",
+        "b176238319690c46",
+        "c11e6b94b9992fb2",
+        "c51d9ddd16869904",
+        "ce88c0a9b4413530",
+        "d0f86cdc6da97013",
+        "e70bc24be172cc99",
+        "e960228e6a54f595",
+        "ea13b4351811ff8d",
+        "f7d3407ba392b39a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "756159e4"
+      ]
+    },
+    "4214b099ad2458bd": {
+      "display_name": "共用 SC-30 部件（4214）头盔",
+      "armor_code": "共用 SC-30 部件（4214）",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "7285925993452441626"
+        ]
+      },
+      "unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "651ccf16ab84901a"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "9b5bc520"
+      ]
+    },
+    "bf2208ff6eac2f43": {
+      "display_name": "B-01 战术（附加变体 1）",
+      "armor_code": "B-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "250fd6c1"
+      ]
+    },
+    "e102d5fe68e16e5f": {
+      "display_name": "B-01 战术（附加变体 2）",
+      "armor_code": "B-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "1d0e3431"
+      ]
+    },
+    "d184206b2e0a0168": {
+      "display_name": "B-01 战术（附加变体 3）",
+      "armor_code": "B-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "708451e9"
+      ]
+    },
+    "b4603645991ffd36": {
+      "display_name": "B-01 战术（附加变体 4）",
+      "armor_code": "B-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "d59566d5"
+      ]
+    },
+    "6e4c490cf89b5a3c": {
+      "display_name": "B-01 战术（附加变体 5）",
+      "armor_code": "B-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "3286754234729990316",
+          "1769949868322349152"
+        ],
+        "Torso": [
+          "16534447055458057688",
+          "18025254480580733275"
+        ],
+        "Hips": [
+          "11475355184270700671",
+          "5315292825954710384"
+        ],
+        "LeftLeg": [
+          "7066004653337270514"
+        ],
+        "RightLeg": [
+          "14584676054580543486"
+        ],
+        "LeftArm": [
+          "17786515856343915068",
+          "2567690365343907235"
+        ],
+        "RightArm": [
+          "4262785967333127230",
+          "3467853974557819730"
+        ]
+      },
+      "unit_ids": [
+        "2d9ce590011788ac",
+        "18902007139a6060",
+        "e57627fe6214bdd8",
+        "fa269172bd08695b",
+        "9f40a6bdb5e4707f",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "ca672d99456b3ffe",
+        "f6d665ef313b5a3c",
+        "23a244c877843da3",
+        "3b2875408869343e",
+        "30204ad0fe720352"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01144a44b65471bd",
+        "0387a158d04848f4",
+        "18902007139a6060",
+        "23a244c877843da3",
+        "293d8135eb95873b",
+        "29b877b122acc704",
+        "2d9ce590011788ac",
+        "2f66b9373cb58485",
+        "30204ad0fe720352",
+        "34bebf638031371a",
+        "3b2875408869343e",
+        "41cce3f64f2eaf3a",
+        "49c3b6a9e0367370",
+        "620f7dcb7f6cd8f2",
+        "79740c9dbb23a2d8",
+        "9ef5adcfb96fdc57",
+        "9f40a6bdb5e4707f",
+        "ca672d99456b3ffe",
+        "e57627fe6214bdd8",
+        "f6d665ef313b5a3c",
+        "f7f232ee26ec35fb",
+        "fa269172bd08695b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "1369b95b"
+      ]
+    },
+    "bbaf861ceb582ef6": {
+      "display_name": "B-01 战术（附加变体 1）头盔",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "2180eb8d"
+      ]
+    },
+    "e0491eb4fb357d2a": {
+      "display_name": "B-01 战术（附加变体 2）头盔",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "40a7d694"
+      ]
+    },
+    "202af54b4fe5dd85": {
+      "display_name": "B-01 战术（附加变体 3）头盔",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "8ce73dae"
+      ]
+    },
+    "27d27e14b4e66f50": {
+      "display_name": "B-01 战术（附加变体 4）头盔",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "ee7019ed"
+      ]
+    },
+    "32a6a7761c70c19b": {
+      "display_name": "B-01 战术（附加变体 5）头盔",
+      "armor_code": "B-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13556064353924354700"
+        ]
+      },
+      "unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "bc20d0b4efff128c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "fdbf4741"
+      ]
+    },
+    "2114ebf84a977c4c": {
+      "display_name": "共用 GS-17 部件（2114）",
+      "armor_code": "共用 GS-17 部件（2114）",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "14684567053673185566",
+          "8488789392483921996"
+        ],
+        "Torso": [
+          "14956576135257113903",
+          "6332614763024891830"
+        ],
+        "Hips": [
+          "12397726269034020274",
+          "13325401663588979046"
+        ],
+        "LeftLeg": [
+          "739067904906629211"
+        ],
+        "RightLeg": [
+          "1728966186440009999"
+        ],
+        "LeftArm": [
+          "12577844554291714652",
+          "5306541474326266398"
+        ],
+        "RightArm": [
+          "12689228824222154363",
+          "18066411519308768920"
+        ]
+      },
+      "unit_ids": [
+        "cbca0feee298411e",
+        "75ce3cfa181bb04c",
+        "cf906ec06e15c52f",
+        "57e1f793497e3fb6",
+        "ac0d925b104d3db2",
+        "b8ed5636479ed166",
+        "0a41b25800da105b",
+        "17fe85960b6b290f",
+        "ae8d7afb5aa39a5c",
+        "49a49f5b0b18421e",
+        "b01932629d68be7b",
+        "fab8c98e8e6ca698"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "072837478929b018",
+        "0a41b25800da105b",
+        "17fe85960b6b290f",
+        "1c900f38124d3cf9",
+        "2844ff78f911bd06",
+        "3030b5fa329a86fc",
+        "49a49f5b0b18421e",
+        "4beb1d7ed20cfbb8",
+        "51511e88c5d7858c",
+        "57e1f793497e3fb6",
+        "5fbaad85fe2fc9cc",
+        "63207fa662e4087b",
+        "75ce3cfa181bb04c",
+        "77bdf58afc8da9f5",
+        "89ee14d4d5d19b3e",
+        "8cbbfdfd26f3470a",
+        "ac0d925b104d3db2",
+        "ae8d7afb5aa39a5c",
+        "b01932629d68be7b",
+        "b8ed5636479ed166",
+        "cbca0feee298411e",
+        "cf906ec06e15c52f",
+        "dea0a51f5aaccf71",
+        "fab8c98e8e6ca698",
+        "fdb5e2d79fb72aa8"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "1348e7c7"
+      ]
+    },
+    "c67938d0bbe8dcce": {
+      "display_name": "AF-02 危害大师（变体）",
+      "armor_code": "AF-02",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Torso_Armor": [
+          "13912775356099289626",
+          "697309744854197647"
+        ],
+        "Torso": [
+          "200823764288326829"
+        ],
+        "Hips": [
+          "13801006097807052621",
+          "2693662195073501986"
+        ],
+        "LeftLeg": [
+          "123639700911922099"
+        ],
+        "RightLeg": [
+          "8736129860862258106"
+        ],
+        "LeftArm": [
+          "401267983906573498",
+          "5079498704518762517"
+        ],
+        "RightArm": [
+          "3547540859388541688",
+          "16536237620779349643"
+        ]
+      },
+      "unit_ids": [
+        "c1141b792c1b621a",
+        "09ad5784b873e58f",
+        "02c978264cdcccad",
+        "bf8705ecd2ca0f4d",
+        "2561cf7eaa414b22",
+        "01b741a724fd9bb3",
+        "793cf7d28c60abba",
+        "0591971af87d0cba",
+        "467e0128cfe5d015",
+        "313b659dae09baf8",
+        "e57c8480dc00f68b"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "01b741a724fd9bb3",
+        "02c978264cdcccad",
+        "0377ea04bcbd7319",
+        "0591971af87d0cba",
+        "09ad5784b873e58f",
+        "174d1dceb75d16d4",
+        "1ccf60368c982619",
+        "2561cf7eaa414b22",
+        "313b659dae09baf8",
+        "467e0128cfe5d015",
+        "4b330e182efa97d7",
+        "621e504bf1099345",
+        "69ad165d13a46ff1",
+        "793cf7d28c60abba",
+        "9588c31de55d589c",
+        "b747fdabdfd84b97",
+        "bf8705ecd2ca0f4d",
+        "c1141b792c1b621a",
+        "df79659381244c7e",
+        "e57c8480dc00f68b",
+        "f6f783e1679ba0fd"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "e9add047"
+      ]
+    },
+    "78a6fcad5c8857b8": {
+      "display_name": "PS-26 死亡突击队",
+      "armor_code": "PS-26",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "LeftLeg": [
+          "5143678864619154365"
+        ],
+        "RightLeg": [
+          "9548071890089406446"
+        ],
+        "Hips": [
+          "4232947477897425421",
+          "2633926580979195940"
+        ],
+        "LeftArm": [
+          "4236508859332198000",
+          "1702834557662825543"
+        ],
+        "RightArm": [
+          "7909497600901689552",
+          "591373530417816426"
+        ],
+        "Torso_Armor": [
+          "10755637242597844808",
+          "7969298209603226830"
+        ],
+        "Torso": [
+          "2425375896343123029",
+          "9825249980485770401"
+        ]
+      },
+      "unit_ids": [
+        "476204accc4f2bbd",
+        "848190cbd2abefee",
+        "3abe734dd4f6320d",
+        "248d96452fb96024",
+        "3acb1a5c904a7e70",
+        "17a1af0218c08c47",
+        "6dc42e29658cb0d0",
+        "0834fb17ba1f636a",
+        "9543b3161a01a748",
+        "6e98a27f9c8e8cce",
+        "21a8aa870c539455",
+        "885a4ccd04449ca1"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "0834fb17ba1f636a",
+        "17a1af0218c08c47",
+        "1fe514c97375b50e",
+        "21a8aa870c539455",
+        "248d96452fb96024",
+        "3abe734dd4f6320d",
+        "3acb1a5c904a7e70",
+        "3f948f3bad772781",
+        "476204accc4f2bbd",
+        "4ee73fa1b7b3f0e0",
+        "5dcb278d911349b3",
+        "6dc42e29658cb0d0",
+        "6e98a27f9c8e8cce",
+        "715e0f7011de4e61",
+        "7a8d11f89096c638",
+        "848190cbd2abefee",
+        "885a4ccd04449ca1",
+        "9543b3161a01a748",
+        "95b195a2b3391015",
+        "afedd6349367bd7b"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "60b4236e"
+      ]
+    },
+    "1fb5b7643511ae81": {
+      "display_name": "PS-26 死亡突击队头盔",
+      "armor_code": "PS-26",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "17916957559412421075"
+        ]
+      },
+      "unit_ids": [
+        "f8a5d1f8e086f1d3"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "f8a5d1f8e086f1d3"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "2605df5b"
+      ]
+    },
+    "5a3cd5a59b620607": {
+      "display_name": "PS-26 死亡突击队头盔",
+      "armor_code": "PS-26",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "13052702407237049110"
+        ]
+      },
+      "unit_ids": [
+        "b52483aee6401b16"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "b52483aee6401b16"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "fb9cd62d"
+      ]
+    },
+    "7199e510dc72bc54": {
+      "display_name": "PS-01 星际士兵",
+      "armor_code": "PS-01",
+      "domain": "BODY",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "LeftLeg": [
+          "213237534998000808"
+        ],
+        "RightLeg": [
+          "7487201991003536872"
+        ],
+        "Hips": [
+          "16374941227715317937",
+          "18003987298686588524"
+        ],
+        "LeftArm": [
+          "4386359339195101252",
+          "11540964452965522988"
+        ],
+        "RightArm": [
+          "5930934784789183615",
+          "5273526718289694991"
+        ],
+        "Torso_Armor": [
+          "12681098783068973029",
+          "12581561833731951001"
+        ],
+        "Torso": [
+          "8254926889568342942",
+          "6089169542065827956"
+        ]
+      },
+      "unit_ids": [
+        "02f592688655f4a8",
+        "67e7e28abb5cfde8",
+        "e33f7a49d7ded0b1",
+        "f9db030f16dbd66c",
+        "3cdf7a943df0f044",
+        "a029be05f86b9e2c",
+        "524ee9c3695dfc7f",
+        "492f549c2530510f",
+        "affc5027e676e7e5",
+        "ae9aafd3eb348999",
+        "728f6445038a939e",
+        "5481136fcbf63074"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "02f592688655f4a8",
+        "0c9f8d8827d20bd4",
+        "13e359cb71e138df",
+        "3032181aa84c7a4f",
+        "3cdf7a943df0f044",
+        "492f549c2530510f",
+        "524ee9c3695dfc7f",
+        "5481136fcbf63074",
+        "628f1139ffe795f8",
+        "67e7e28abb5cfde8",
+        "6f5c111ccc66b40c",
+        "728f6445038a939e",
+        "78f65d77bbdfe8b7",
+        "8c0410b9f3cd4fb3",
+        "a029be05f86b9e2c",
+        "ae9aafd3eb348999",
+        "affc5027e676e7e5",
+        "b377e3571adae0a0",
+        "d899cf0949bbaa02",
+        "e0a7265a2264d857",
+        "e33f7a49d7ded0b1",
+        "e7fe901905e46208",
+        "f40f8638a4a94a53",
+        "f9db030f16dbd66c"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "6c1e0eec"
+      ]
+    },
+    "104af37279ca9298": {
+      "display_name": "PS-01 星际士兵头盔",
+      "armor_code": "PS-01",
+      "domain": "HELMET",
+      "archive_evidence": "Game 26926980 Archive TOC and SHA-256 checked native Package; per-equipment stock recipe",
+      "runtime_binding_verified": true,
+      "semantic_unit_ids": {
+        "Head": [
+          "14866953249886634822"
+        ]
+      },
+      "unit_ids": [
+        "ce52073657d50346"
+      ],
+      "unclassified_parts": {},
+      "archive_unit_ids": [
+        "ce52073657d50346"
+      ],
+      "archive_units_verified": true,
+      "equipment_keys": [
+        "91edbbc7"
       ]
     }
   }

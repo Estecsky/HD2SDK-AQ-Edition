@@ -78,21 +78,20 @@ def read_member(path):
     return dict(project=project, archive=archive, files=files, icon=icon)
 
 
-def write_group(inputs, target, *, identity, name, overwrite=False, icon_path=None):
+def collect_group(paths, *, identity, name, icon_path=None):
+    """Collect the selected disk companions once for either kind of export."""
     name = name.strip()
     if (not re.fullmatch('[0-9a-f]{32}', identity) or not name or len(name) > 80 or
             any(ord(c) < 32 or ord(c) == 127 for c in name)):
         raise ValueError('Mod 组身份或名称无效')
-    paths = [Path(p).resolve() for p in inputs]
-    target = Path(target).absolute()
-    if not 1 <= len(paths) <= 64 or len(set(paths)) != len(paths) or target.resolve() in paths:
-        raise ValueError('输入配套数量无效、重复或输出覆盖输入')
-    if target.exists() and not overwrite:
-        raise ValueError('目标已存在；请明确允许覆盖或另选文件名')
+    if not 1 <= len(paths) <= 64 or len(set(paths)) != len(paths):
+        raise ValueError('输入配套数量无效或重复')
     selected_icon = mod_icon.read(icon_path)
     files, members, identities, icons = {}, [], set(), set()
+    sources = []
     for path in paths:
         member = read_member(path)
+        sources.append((path, member))
         if member['icon'] is not None:
             icons.add(member['icon'])
         key = member['project'], member['archive']
@@ -118,6 +117,18 @@ def write_group(inputs, target, *, identity, name, overwrite=False, icon_path=No
     manifest = dict(schema='HD2RuntimeGroup1', id=identity, name=name,
         exported_at=now.isoformat(), members=sorted(members,key=lambda m:(m['project'],m['archive'])))
     files['mod_group.json'] = (json.dumps(manifest,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode('utf8')
+    return manifest, files, sources
+
+
+def write_group(inputs, target, *, identity, name, overwrite=False, icon_path=None):
+    paths = [Path(p).resolve() for p in inputs]
+    target = Path(target).absolute()
+    if target.resolve() in paths:
+        raise ValueError('输出路径不能覆盖输入配套')
+    if target.exists() and not overwrite:
+        raise ValueError('目标已存在；请明确允许覆盖或另选文件名')
+    manifest, files, _ = collect_group(paths, identity=identity, name=name, icon_path=icon_path)
+    now = datetime.fromisoformat(manifest['exported_at'])
     target.parent.mkdir(parents=True, exist_ok=True)
     handle, temp = tempfile.mkstemp(prefix=target.name+'.', suffix='.tmp', dir=target.parent)
     os.close(handle)

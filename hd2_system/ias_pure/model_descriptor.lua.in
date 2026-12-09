@@ -1,0 +1,5 @@
+-- HD2-Addon: @@entry@@
+local bus=require("mods/lc/ias_appearance/registry")
+local model=@@descriptor@@
+assert(type(bus.modelSchema)=="number" and bus.modelSchema>=model.schema,"IAS model descriptor requires an updated solver")
+return bus.register(model)

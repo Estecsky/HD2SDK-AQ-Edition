@@ -4,7 +4,7 @@ bl_info = {
     "category": "Import-Export",
     "author": "kboykboy2, AQ_Echoo",
     "warning": "此为修改版",
-    "version": (2, 6, 0),
+    "version": (2, 7, 0),
     "doc_url": "https://github.com/Estecsky/HD2SDK-AQ-Edition"
 }
 
@@ -30,6 +30,7 @@ from bpy_extras.io_utils import ImportHelper, ExportHelper
 from bpy.props import StringProperty, BoolProperty, IntProperty, EnumProperty, PointerProperty, CollectionProperty
 from bpy.types import Panel, Operator, PropertyGroup, Scene, Menu
 
+from . import export_hooks
 from .stingray.animation import (
     StingrayAnimation,
     AnimationException,
@@ -64,7 +65,7 @@ from .utils.constants import *
 # NOTE: Not bothering to do importlib reloading shit because these modules are unlikely to be modified frequently enough to warrant testing without Blender restarts
 from .utils.math import MakeTenBitUnsigned, TenBitUnsigned
 from .utils.memoryStream import MemoryStream
-from .utils import friendly_names
+from .utils import friendly_names, slim
 from .utils.ultra_material import (is_ultra_main, is_ultra_material, is_embedded_shader_root, visible_parameters,
     material_template_name, texture_rows, load_template as load_ultra_template,
     load_default_resources as load_ultra_defaults, rebind_existing_gpu, texture_import_hint,
@@ -184,18 +185,18 @@ def SetEntryFileID(entry, new_id):
 #region Common Hashes & Lookups
 
 TextureTypeLookup = {
-    "original": ("pbr: ", 
+    "original": ("pbr: ",
                  "",
-                 "", 
+                 "",
                  "alpha mask: ",
                  "",
                  "normal: ",
                  "",
                  "sss color: ",
-                 "", 
+                 "",
                  "color: ",
-                 "", 
-                 "", 
+                 "",
+                 "",
                  ""),
     "basic": ("pbr: ", "color: ", "normal: "),
     "basic+": (
@@ -403,15 +404,15 @@ TextureTypeLookup = {
         "",
         "",
     ),
-    
-    
+
+
 }
 
 Global_Materials = (
         ("bloom", "Bloom", "A bloom material with two color, normal map which does not render in the UI"),
         ("original", "Original", "The original template used for all mods uploaded to Nexus prior to the addon's public release, which is bloated with additional unnecessary textures. Sourced from a terminid."),
 
-        ("advanced_default", "Advanced 默认无光", "A more comlpicated material, that is color, normal, emission and PBR capable which renders in the UI. Sourced from the Illuminate Overseer."),   
+        ("advanced_default", "Advanced 默认无光", "A more comlpicated material, that is color, normal, emission and PBR capable which renders in the UI. Sourced from the Illuminate Overseer."),
         ("ultra", "ultra", "通用 PBR、单色/多色发光与可选镜头裁剪；下一步选择剔除方式。"),
         ("ultra_alphaclip", "ultra_alphaclip", "通用 PBR 与透明遮罩裁剪；下一步选择剔除方式。"),
         ("ultra_translucent", "ultra_translucent", "贴图透明度与覆盖率弱影；保留多层半透明叠加。"),
@@ -509,7 +510,7 @@ def GetDisplayData():
         # DisplayTocEntries_Add = [[Entry, True] for Entry in Global_TocManager.ActivePatch.TocEntries]
         # DisplayTocTypes_Add   = Global_TocManager.ActivePatch.TocTypes
         DisplayTocPatchPath_Add = Global_TocManager.ActivePatch.Path
-        
+
     return [DisplayTocEntries, DisplayTocTypes, DisplayTocArchivePath, DisplayTocPatchPath,
             DisplayTocPatchPath_Add]
 
@@ -531,17 +532,40 @@ def _enable_full_mesh_smoothing(mesh):
         mesh.auto_smooth_angle = math.pi
 
 
-# 检查材质名称是否以'.001'结尾
 def CheckValidMaterial(obj, slot_index):
+    material = obj.material_slots[slot_index].material
+    export_hooks.validate_material_slot(obj, slot_index, material)
+    _clean_material_slot_name(obj, slot_index)
+
+
+def _preflight_material_slots(objects):
+    if not export_hooks.has_hooks(export_hooks.VALIDATE_MATERIAL_SLOT):
+        return CheckValidMaterial
+    # Validate the entire selection before .001 cleanup can replace a shared material.
+    for obj in objects:
+        for slot_index, slot in enumerate(obj.material_slots):
+            export_hooks.validate_material_slot(obj, slot_index, slot.material)
+    return _clean_material_slot_name
+
+
+def _selected_unit_meshes(active, context):
+    yield active
+    unit_id = active["Z_ObjectID"]
+    for obj in context.selected_objects:
+        if obj != active and obj.type == 'MESH' and obj.get("Z_ObjectID") == unit_id:
+            yield obj
+
+
+def _clean_material_slot_name(obj, slot_index):
     material = obj.material_slots[slot_index].material
     if material.name.find(".0") != -1:
         original_material_name = material.name[:-4]
-        
+
         target_material = bpy.data.materials.get(original_material_name)
-        
+
         if target_material:
             obj.material_slots[slot_index].material = target_material
-            
+
             material_users = material.users
             if material_users <= 0:
                 bpy.data.materials.remove(material)
@@ -550,16 +574,16 @@ def CheckValidMaterial(obj, slot_index):
             AddMaterialToBlend_EMPTY(original_material_name)
             new_material = bpy.data.materials.get(original_material_name)
             obj.material_slots[slot_index].material = new_material
-            
+
             material_users = material.users
             if material_users <= 0:
                 bpy.data.materials.remove(material)
-                
+
         PrettyPrint("材质清理完成")
 
 
 
-            
+
 #endregion
 
 #region Functions: Stingray Hashing
@@ -600,7 +624,7 @@ def EntryMatchesSearch(Entry, SearchField):
         return any(query in str(state_machine_id) for state_machine_id in
                    Global_AnimationMapping.get(Entry.FileID, ()))
     return False
-    
+
 
 def GetArchiveNameFromID(ArchiveID):
     global Global_updatearchivelistCN_list
@@ -736,7 +760,7 @@ def murmur64_hash(data, seed: int = 0):
     h = h ^ ((h >> r) & MASK)
 
     return h
-    
+
 def murmur32_hash(data, seed: int = 0):
     return murmur64_hash(data, seed) >> 32
 
@@ -775,7 +799,9 @@ def LoadUpdateArchiveList_CN():
                 continue
             Global_updatearchivelistCN_list.append({"ArchiveID": str(line.split("#")[0]),
                                                     "Classify": line.split("#")[1].split(","),
-                                                    "Description": line.split("#")[2] })
+                                                    "Description": line.split("#")[2].strip() })
+    from .hd2_system.ias_pure.live_stock import load_catalog
+    get_update_archivelistCN.include_equipment_targets(Global_updatearchivelistCN_list, load_catalog())
 
 Global_ArchiveHashes = []
 def LoadArchiveHashes():
@@ -787,7 +813,7 @@ def LoadArchiveHashes():
             Global_ArchiveHashes.append([innerKey, title + ": " + data[title][innerKey]])
 
     Global_ArchiveHashes.append([BaseArchiveHexID, "SDK: Base Patch Archive"])
-            
+
 def GetEntryParentMaterialID(entry):
     if entry.TypeID == MaterialID:
         f = MemoryStream(entry.TocData)
@@ -810,7 +836,7 @@ def InitializeConfig():
             Global_gamepath = config['DEFAULT']['filepath']
         except:
             UpdateConfig()
-            
+
         if os.path.exists(Global_gamepath):
             PrettyPrint(f"Loaded Data Folder: {Global_gamepath}")
             slim_init(Global_gamepath)
@@ -857,7 +883,7 @@ def get_helldivers2_path():
                 return os.path.join(lib, "common", game_folder, "data")
 
     return None
-    
+
 def UpdateConfig():
     global Global_gamepath, Global_defaultgamepath, Global_gamepathIsValid
     if Global_gamepath == "":
@@ -865,13 +891,13 @@ def UpdateConfig():
             Global_gamepath = get_helldivers2_path()
         else:
             Global_gamepath = Global_defaultgamepath
-    if Global_gamepathIsValid: 
+    if Global_gamepathIsValid:
         slim_init(Global_gamepath)
     config = configparser.ConfigParser()
     config['DEFAULT'] = {'filepath' : Global_gamepath}
     with open(Global_configpath, 'w') as configfile:
         config.write(configfile)
-    
+
 #endregion
 
 #region Classes and Functions: Stingray Archives
@@ -1045,7 +1071,7 @@ class SearchToc:
             except KeyError:
                 self.TocEntries[type_id] = [file_id]
         return True
-        
+
     def FromSlimFile(self, path):
         self.UpdatePath(path)
         data = get_package_toc(path)
@@ -1058,7 +1084,7 @@ class SearchToc:
             return False
         # maybe could save files for later?
         offset = 72 + (numTypes << 5)
-        
+
         for _ in range(numFiles):
             file_id, type_id, toc_data_offset = struct.unpack_from("<QQQ", data, offset=offset)
             self.fileIDs.append(int(file_id))
@@ -1067,7 +1093,7 @@ class SearchToc:
             except KeyError:
                 self.TocEntries[type_id] = [file_id]
             offset += 80
-            
+
         return True
 
     def FromFile(self, path):
@@ -1127,7 +1153,7 @@ class StreamToc:
         # serialize Entries in correct order
         self.TocTypes   = [Entry.Serialize(self.TocFile) for Entry in self.TocTypes]
         TocEntryStart   = self.TocFile.tell()
-        if self.TocFile.IsReading(): 
+        if self.TocFile.IsReading():
             self.TocEntries = [Entry.Serialize(self.TocFile) for Entry in self.TocEntries]
             for entry in self.TocEntries:
                 try:
@@ -1190,9 +1216,9 @@ class StreamToc:
         self.StreamFile = MemoryStream(IOMode = "write")
         self.Serialize()
         if path == None: path = self.Path
-        
+
         Global_PatchBasePath = path
-        
+
         with open(path, 'w+b') as f:
             f.write(bytes(self.TocFile.Data))
         with open(path+".gpu_resources", 'w+b') as f:
@@ -1249,6 +1275,7 @@ class TocManager():
         self.SavedFriendlyNameIDs = []
         self._game_archive_read_cache = None
         self._independent_save_templates = None
+        self._mesh_save_transaction = None
 
     @contextmanager
     def game_archive_read_cache(self):
@@ -1292,7 +1319,7 @@ class TocManager():
                  if not SetActive and not IsPatch and '.patch_' not in str(path).lower() else None)
         if cache is not None and path in cache['archives']:
             return cache['archives'][path]
-        
+
         for Archive in self.LoadedArchives:
             if Archive.Path == path:
                 if SetActive and not IsPatch:
@@ -1303,7 +1330,7 @@ class TocManager():
         PrettyPrint(f"Loading Archive: {archiveID} {archiveName}")
         toc = StreamToc()
         toc.FromFile(path)
-    
+
         # add to global animation mapping:
         global Global_AnimationMapping
         if toc.TocDict.get(StateMachineID, None):
@@ -1325,7 +1352,7 @@ class TocManager():
             self.Patches.append(toc)
             self.ActivePatch = toc
             bpy.context.scene.Hd2ToolPanelSettings.Patches = self.ActivePatch.Name
-            
+
             # 预载材质模板
             for entry in self.ActivePatch.TocEntries:
                 if entry.TypeID == MaterialID:
@@ -1431,7 +1458,7 @@ class TocManager():
     def UnloadPatches(self):
         self.Patches = []
         self.ActivePatch = None
-        
+
     def SetActive(self, Archive):
         if Archive != self.ActiveArchive:
             self.ActiveArchive = Archive
@@ -1451,7 +1478,7 @@ class TocManager():
     def GetEntry(self, FileID, TypeID, SearchAll=False, IgnorePatch=False):
         # Check Active Patch
         if not IgnorePatch and self.ActivePatch != None:
-            Entry = self.ActivePatch.GetEntry(FileID, TypeID)
+            Entry = self.GetPatchEntry_B(FileID, TypeID)
             if Entry != None:
                 return Entry
         # Only the explicitly saved material pack of this Blend project is a
@@ -1481,7 +1508,7 @@ class TocManager():
     def Load(self, FileID, TypeID, Reload=False, SearchAll=False):
         Entry = self.GetEntry(FileID, TypeID, SearchAll)
         if Entry != None: Entry.Load(Reload)
-        
+
     def Save(self, FileID, TypeID):
         Entry = self.GetEntry(FileID, TypeID)
         if not Global_TocManager.IsInPatch(Entry):
@@ -1530,7 +1557,14 @@ class TocManager():
                 raise shared_materials.MaterialPackagingError("模型输出名称缺少合法 Patch 序号")
             # Only the material pack uses 9ba. Keep body/helmet filenames bound
             # to their own base Archive, even with an old Rename toggle set.
-            path = str(requested.with_name(Global_TocManager.ActiveArchive.Name + ".patch_" + index.group(1)))
+            path = str(requested.with_name(self.ActiveArchive.Name + ".patch_" + index.group(1)))
+        if export_hooks.has_hooks(export_hooks.BEFORE_PATCH_WRITE):
+            changes = export_hooks._collect_replacements(
+                self.ActiveArchive, Path(path or patch.Path).name, patch, self.GetEntry)
+            if changes:
+                patch = _resource_subset_patch(patch, patch.TocEntries)
+                for (type_id, file_id), data in changes.items():
+                    patch.TocDict[type_id][file_id].SetData(data.TocData, data.GpuData, data.StreamData)
         patch.ToFile(path=path)
 
     def CreatePatchFromActive(self, NewPatchIndex):
@@ -1553,17 +1587,17 @@ class TocManager():
         self.ActivePatch.UpdatePath(path)
         self.Patches.append(self.ActivePatch)
         bpy.context.scene.Hd2ToolPanelSettings.Patches = self.ActivePatch.Name
-        
+
     def RenameActivePatch(self, NewPath):
         if self.ActivePatch == None:
             raise Exception("没有激活的Patch，无法重命名，请先创建一个Patch。")
         path = self.ActivePatch.Path
-        
+
         fileNamelist = path.split("\\")[:-1]
         fileNamelist.append(NewPath)
         Rename_path = "\\".join(fileNamelist)
         return Rename_path
-        
+
 
     def SetActivePatch(self, Patch):
         self.ActivePatch = Patch
@@ -1620,7 +1654,10 @@ class TocManager():
         return None
     def GetPatchEntry_B(self, FileID, TypeID):
         if self.ActivePatch != None:
-            return self.ActivePatch.GetEntry(FileID, TypeID)
+            entry = self.ActivePatch.GetEntry(FileID, TypeID)
+            if self._mesh_save_transaction is not None and entry is not None:
+                self._mesh_save_transaction.protect(entry)
+            return entry
         return None
 
     def IsInPatch(self, Entry):
@@ -1691,7 +1728,7 @@ def LoadStingrayAnimation(ID, TocData, GpuData, StreamData, Reload, MakeBlendObj
         state_machine_data = state_machine_entry.LoadedData
         animation.to_action(context, armature, bones_data, state_machine_data, ID)
     return animation
-    
+
 def SaveStingrayAnimation(self, ID, TocData, GpuData, StreamData, Animation):
     toc = MemoryStream(IOMode = "write")
     Animation.Serialize(toc)
@@ -1705,7 +1742,7 @@ def LoadStingrayStateMachine(ID, TocData, GpuData, StreamData, Reload, MakeBlend
     state_machine = StingrayStateMachine()
     state_machine.Serialize(toc)
     return state_machine
-    
+
 def SaveStingrayStateMachine(self, ID, TocData, GpuData, StreamData, StateMachine):
     toc = MemoryStream(IOMode = "write")
     StateMachine.Serialize(toc)
@@ -1814,64 +1851,64 @@ def SaveStingrayMaterial(self, ID, TocData, GpuData, StreamData, LoadedData):
     for TexIdx in range(len(mat.TexIDs)):
         oldTexID = mat.TexIDs[TexIdx]
         if mat.DEV_DDSPaths[TexIdx] != None:
-            
+
             if CheckTextureExtension(mat.DEV_DDSPaths[TexIdx]):
                 # get texture data
                 StingrayTex = StingrayTexture()
                 with open(mat.DEV_DDSPaths[TexIdx], 'r+b') as f:
                     StingrayTex.FromDDS(f.read())
             else: # 如果是tga或png,就使用texconv转换dds并保存到软件缓存路径
-                tempdir = tempfile.gettempdir()   
+                tempdir = tempfile.gettempdir()
                 if "[-_线性_-] " in mat.DEV_DDSPaths[TexIdx]:
-                    mat.DEV_DDSPaths[TexIdx] = mat.DEV_DDSPaths[TexIdx].replace("[-_线性_-] ", "") 
+                    mat.DEV_DDSPaths[TexIdx] = mat.DEV_DDSPaths[TexIdx].replace("[-_线性_-] ", "")
                     DDS_Export_Linear(tempdir=tempdir,input_path=mat.DEV_DDSPaths[TexIdx])
-                    
+
                 else:
                     DDS_Export_Linear(tempdir=tempdir,input_path=mat.DEV_DDSPaths[TexIdx])
-                    
+
                 tga2dds_path = os.path.join(tempdir, CheckTextureName(mat.DEV_DDSPaths[TexIdx])+".dds")
                 StingrayTex = StingrayTexture()
                 with open(tga2dds_path, 'r+b') as f:
                     StingrayTex.FromDDS(f.read())
-                
+
             Toc = MemoryStream(IOMode="write")
             Gpu = MemoryStream(IOMode="write")
             Stream = MemoryStream(IOMode="write")
             StingrayTex.Serialize(Toc, Gpu, Stream)
             # add texture entry to archive
             Entry = TocEntry()
-            
+
             TextureID = oldTexID
             if bpy.context.scene.Hd2ToolPanelSettings.GenerateRandomTextureIDs:
                TextureID = r.randint(1, 0xffffffffffffffff)
-            
-            Entry.FileID = TextureID 
+
+            Entry.FileID = TextureID
             Entry.TypeID = TexID
             Entry.IsCreated = True
             Entry.SetData(Toc.Data, Gpu.Data, Stream.Data, False)
             Global_TocManager.AddNewEntryToPatch(Entry)
             mat.TexIDs[TexIdx] = TextureID
-                
+
         else:
             Global_TocManager.Load(int(mat.TexIDs[TexIdx]), TexID, False, True)
             Entry = Global_TocManager.GetEntry(int(mat.TexIDs[TexIdx]), TexID, True)
             if Entry != None:
                 Entry = deepcopy(Entry)
-                
+
                 TextureID = oldTexID
                 if bpy.context.scene.Hd2ToolPanelSettings.GenerateRandomTextureIDs:
                     TextureID = r.randint(1, 0xffffffffffffffff)
-                
-                Entry.FileID = TextureID 
+
+                Entry.FileID = TextureID
                 Entry.IsCreated = True
-                
+
                 ExistingEntry = Global_TocManager.GetEntry(Entry.FileID, Entry.TypeID)
                 if ExistingEntry:
                     Global_TocManager.RemoveEntryFromPatch(ExistingEntry.FileID, ExistingEntry.TypeID)
 
                 Global_TocManager.AddNewEntryToPatch(Entry)
                 mat.TexIDs[TexIdx] = TextureID
-                
+
         if bpy.context.scene.Hd2ToolPanelSettings.GenerateRandomTextureIDs:
             Global_TocManager.RemoveEntryFromPatch(oldTexID, TexID)
     f = MemoryStream(IOMode="write")
@@ -1913,7 +1950,7 @@ def CheckTextureExtension(TexPath):
         return True
     else:
         return False
-    
+
 def CheckTextureName(TexPath):
     file_name,file_extension = os.path.splitext(os.path.basename(TexPath))
     return file_name
@@ -1923,7 +1960,7 @@ def CheckTextureName(TexPath):
 #     subprocess.run([Global_texconvpath, "-y", "-o", tempdir, "-ft", "dds", "-dx10", "-f", "R8G8B8A8_UNORM","-m","1","--ignore-srgb","-alpha","-sepalpha", "--tga-zero-alpha",input_path ], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 #     # subprocess.run([Global_texconvpath, "-y", "-o", tempdir, "-ft", "dds", "-dx10", "-f", "R8G8B8A8_UNORM_SRGB","-m","1","-srgb","-alpha","-sepalpha", "--tga-zero-alpha",input_path ], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 #     PrettyPrint("DDS_Export_SRGB", "info")
-    
+
 def DDS_Export_Linear(tempdir,input_path,strict=False):
     subprocess.run([Global_texconvpath, "-y", "-o", tempdir, "-ft", "dds", "-dx10", "-f", "BC7_UNORM","-m","1","--ignore-srgb","-alpha","-sepalpha", "--tga-zero-alpha",input_path ], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, check=strict)
     PrettyPrint("DDS_Export_Linear", "info")
@@ -1949,7 +1986,7 @@ def LoadStingrayTexture(ID, TocData, GpuData, StreamData, Reload, MakeBlendObjec
 
         with open(dds_path, 'w+b') as f:
             f.write(dds)
-        
+
         subprocess.run([Global_texconvpath, "-y", "-o", tempdir, "-ft", "tga", "-f", "R8G8B8A8_UNORM","-m","1","--ignore-srgb","-alpha","-sepalpha", "--tga-zero-alpha", dds_path], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 
         if os.path.isfile(tga_path):
@@ -1958,7 +1995,7 @@ def LoadStingrayTexture(ID, TocData, GpuData, StreamData, Reload, MakeBlendObjec
             image.pack()
         else:
             raise Exception(f"Failed to convert texture {ID} to TGA, or DDS failed to export")
-    
+
     return StingrayTex
 
 def BlendImageToStingrayTexture(image, StingrayTex):
@@ -1971,7 +2008,7 @@ def BlendImageToStingrayTexture(image, StingrayTex):
     image.save()
 
     subprocess.run([Global_texconvpath, "-y", "-o", tempdir, "-ft", "dds", "-dx10", "-f", "BC7_UNORM","-m","1","--ignore-srgb","-alpha","-sepalpha", "--tga-zero-alpha", tga_path], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-    
+
     if os.path.isfile(dds_path):
         with open(dds_path, 'r+b') as f:
             StingrayTex.FromDDS(f.read())
@@ -2024,7 +2061,7 @@ def LoadStingrayCompositeUnit(ID, TocData, GpuData, StreamData, Reload, MakeBlen
 def LoadStingrayUnit(ID, TocData, GpuData, StreamData, Reload, MakeBlendObject, LoadMaterialSlotNames=False):
     toc  = MemoryStream(TocData)
     gpu  = MemoryStream(GpuData)
-        
+
     bone_data = None
     state_machine_data = None
     StingrayMesh = StingrayMeshFile()
@@ -2132,50 +2169,50 @@ class ButtonOpenCacheDirectory(Operator):
     bl_idname ="helldiver2.open_cache_directory"
     bl_label = "Open Cache Directory"
     bl_description = "打开缓存目录"
-    
+
     def execute(self, context):
         tempdir = tempfile.gettempdir()
         os.startfile(tempdir)
-    
+
         return {"FINISHED"}
-    
-    
+
+
 class ButtonOpenPatchOutDirectory(Operator):
     bl_idname ="helldiver2.open_patch_out_directory"
     bl_label = "Open Patch Out Directory"
     bl_description = "打开输出目录"
-    
+
     @classmethod
     def poll(cls, context):
         return os.path.exists(Global_PatchBasePath)
-    
-    
+
+
     def execute(self, context):
         tempdir = tempfile.gettempdir()
         if os.path.dirname(Global_PatchBasePath) != tempdir:
             os.startfile(os.path.dirname(Global_PatchBasePath))
 
-        
+
         return {"FINISHED"}
 
 class ButtonAutoRenamePatch(Operator):
     bl_idname ="helldiver2.button_auto_rename_patch"
     bl_label = "auto_rename_patch"
     bl_description = "将patch重命名为基础资产的patch"
-    
+
     NewRenamePatchIndex : IntProperty(name="序号", default=0)
     def draw(self, context):
         layout = self.layout; row = layout.row()
         row.label(text="Patch末尾序号:")
         row.prop(self, "NewRenamePatchIndex", icon='COPY_ID')
-    
+
     def execute(self, context):
         bpy.context.scene.Hd2ToolPanelSettings.NewPatchName = "9ba626afa44a3aa3.patch_" + str(self.NewRenamePatchIndex)
-        
+
             # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
-        
+
         return {"FINISHED"}
     def invoke(self, context, event):
         wm = context.window_manager
@@ -2185,7 +2222,7 @@ class ButtonUpdateArchivelistCN(Operator):
     bl_label = "更新已知资产列表"
     bl_idname = "helldiver2.update_archivelist_cn"
     bl_description = "从中文共享ID收集表更新已知资产列表"
-    
+
     def execute(self, context):
         if get_update_archivelistCN.GetAndUpdateArchivelistCN():
             LoadUpdateArchiveList_CN()
@@ -2201,9 +2238,9 @@ def ArchivesNotLoaded(self):
     if len(Global_TocManager.LoadedArchives) <= 0:
         self.report({'ERROR'}, "No Archives Currently Loaded")
         return True
-    else: 
+    else:
         return False
-    
+
 def PatchesNotLoaded(self):
     if len(Global_TocManager.Patches) <= 0:
         self.report({'ERROR'}, "No Patches Currently Loaded")
@@ -2238,25 +2275,25 @@ class DefaultLoadArchiveOperator(Operator):
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
-        
+
         return{'FINISHED'}
 
 class LoadArchiveOperator(Operator, ImportHelper):
     bl_label = "Load Archive"
     bl_idname = "helldiver2.archive_import"
-    
+
     filter_glob: StringProperty(default='*', options={'HIDDEN'})
 
     is_patch: BoolProperty(name="is_patch", default=False, options={'HIDDEN'})
-    
+
     filepath: StringProperty(name="File Path", subtype='FILE_PATH', default="")
-    
+
     def execute(self, context):
         # Sanitize path by removing any provided extension, so the correct TOC file is loaded
         if not self.filepath:
             self.report({'ERROR'}, "文件路径不能为空。")
             return {'CANCELLED'}
-            
+
         path = Path(self.filepath)
         if not path.suffix.startswith(".patch_"): path = path.with_suffix("")
 
@@ -2265,10 +2302,10 @@ class LoadArchiveOperator(Operator, ImportHelper):
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
-            
+
         self.filepath = ""
         return{'FINISHED'}
-        
+
     def invoke(self, context, event):
         wm = context.window_manager
 
@@ -2277,7 +2314,7 @@ class LoadArchiveOperator(Operator, ImportHelper):
         else:
             self.filepath = bpy.path.abspath(Global_gamepath)
             wm.fileselect_add(self)
-            return {'RUNNING_MODAL'} 
+            return {'RUNNING_MODAL'}
 
 class UnloadArchivesOperator(Operator):
     bl_label = "Unload Archives"
@@ -2332,7 +2369,11 @@ def _with_game_archive_read_cache(function):
     @wraps(function)
     def execute(self, context):
         with Global_TocManager.game_archive_read_cache():
-            return function(self, context)
+            try:
+                return function(self, context)
+            except export_hooks.HookError as error:
+                self.report({'ERROR'}, str(error))
+                return {'CANCELLED'}
     return execute
 
 
@@ -2356,7 +2397,7 @@ class PatchArchiveOperator(Operator):
                 self.report({'ERROR'}, str(error))
                 return {'CANCELLED'}
         New_path = ""
-        
+
         if bpy.context.scene.Hd2ToolPanelSettings.IsChangeOutPath and bpy.context.scene.Hd2ToolPanelSettings.NewPatchOutPath:
             if bpy.context.scene.Hd2ToolPanelSettings.IsRenamePatch and bpy.context.scene.Hd2ToolPanelSettings.NewPatchName:
                 check_name = bpy.context.scene.Hd2ToolPanelSettings.NewPatchName
@@ -2395,7 +2436,7 @@ class PatchArchiveOperator(Operator):
         _report_independent_external_materials(self, independent_plan)
         bpy.context.scene.Hd2ToolPanelSettings.IsZipPatch = False
         return{'FINISHED'}
-    
+
 class PatchArchiveTestOperator(Operator):
     bl_label = "Test Patch Archive"
     bl_idname = "helldiver2.test_archive_export"
@@ -2499,9 +2540,9 @@ class ZipPatchArchiveOperator(Operator,ExportHelper):
     bl_label = "Zip Patch Export"
     bl_idname = "helldiver2.archive_zippatch_export"
     bl_description = "将patch导出为zip文件"
-    
+
     filename_ext = ".zip"
-    
+
     filter_glob: StringProperty(
         default="*.zip",
         options={"HIDDEN"},
@@ -2511,13 +2552,13 @@ class ZipPatchArchiveOperator(Operator,ExportHelper):
         default="patch.zip",
         subtype="FILE_PATH",
     )
-    
-    
+
+
     @classmethod
     def poll(cls, context):
         return Global_TocManager.ActivePatch != None
-    
-    
+
+
     @_with_game_archive_read_cache
     def execute(self, context):
         tempdir = tempfile.gettempdir()
@@ -2532,7 +2573,7 @@ class ZipPatchArchiveOperator(Operator,ExportHelper):
             except Exception as error:
                 self.report({'ERROR'}, str(error))
                 return {'CANCELLED'}
-        
+
 
         if bpy.context.scene.Hd2ToolPanelSettings.IsRenamePatch and bpy.context.scene.Hd2ToolPanelSettings.NewPatchName:
             check_name = bpy.context.scene.Hd2ToolPanelSettings.NewPatchName
@@ -2555,7 +2596,7 @@ class ZipPatchArchiveOperator(Operator,ExportHelper):
 
         # 打包文件
         zipfileOutPath = self.filepath
-        # if 
+        # if
         with zipfile.ZipFile(zipfileOutPath, 'w',zipfile.ZIP_DEFLATED) as zipf:
             zipf.write(New_path , arcname= os.path.basename(New_path))
             zipf.write(New_path + ".gpu_resources",arcname= os.path.basename(New_path) + ".gpu_resources")
@@ -2587,7 +2628,7 @@ class ChangeFilepathOperator(Operator, ImportHelper):
     def __init__(self):
         global Global_gamepath
         self.filepath = bpy.path.abspath(Global_gamepath)
-        
+
     def execute(self, context):
         global Global_gamepath
         addon_prefs = AQ_PublicClass.get_addon_prefs()
@@ -2603,13 +2644,13 @@ class ChangeFilepathOperator(Operator, ImportHelper):
         UpdateConfig()
         PrettyPrint(f"Changed Game File Path: {Global_gamepath}")
         return{'FINISHED'}
-    
+
 class AddSwapsID_property(Operator):
     bl_label =  "Add_Swaps_ID"
     bl_idname = "helldiver2.add_swaps_id_prop"
     bl_description = "一键添加转移自定义ID属性(可多选物体), 只有先前存在HD2自定义属性的物体才会被添加"
-    
-    
+
+
     SwapsID_amount : IntProperty(
         name="需要添加的转移ID数量",
         description="需要添加的转移ID数量，不推荐过多添加",
@@ -2617,11 +2658,11 @@ class AddSwapsID_property(Operator):
         min=1,
         max=200,
     )
-    
+
     def draw(self, context):
         layout = self.layout; row = layout.row()
         row.prop(self, "SwapsID_amount", icon='COPY_ID')
-    
+
     @classmethod
     def poll(cls, context):
         active_obj = context.active_object
@@ -2631,23 +2672,23 @@ class AddSwapsID_property(Operator):
 
     def execute(self, context):
         active_obj = context.active_object
-        if active_obj == None: 
+        if active_obj == None:
             self.report({'ERROR'}, "请至少选择一个物体")
             return{'CANCELLED'}
         select_objs = context.selected_objects
         add_count = 0
-        
+
         for obj in select_objs:
             has_swap_id = False
             ori_swap = ""
             if obj.type != "MESH":continue
             try:ObjectID = obj["Z_ObjectID"]
             except:continue
-            
+
             SwapID_keys_id = [int(key.split("_")[-1]) for key in obj.keys() if key.startswith("Z_SwapID_")]
-            
-            
-            
+
+
+
             try:
                 obj["Z_SwapID"]
             except:
@@ -2656,12 +2697,12 @@ class AddSwapsID_property(Operator):
                 if obj["Z_SwapID"] != "":
                     has_swap_id = True
                     ori_swap = obj["Z_SwapID"]
-                    
+
                     del obj["Z_SwapID"]
                 else:
                     del obj["Z_SwapID"]
                     obj["Z_SwapID_0"] = ""
-            
+
             if ObjectID  !=  None:
                 if len(SwapID_keys_id) != 0:
                     SwapID_keys_id.sort()
@@ -2679,22 +2720,22 @@ class AddSwapsID_property(Operator):
                             obj[f"Z_SwapID_{i + 1}"] = ""
                 if has_swap_id:
                     obj["Z_SwapID_0"] = ori_swap
-                
+
                 add_count += 1
-                
-        self.report({'INFO'}, f"总共为选择的物体添加{add_count * self.SwapsID_amount}个空交换ID属性")        
-        
+
+        self.report({'INFO'}, f"总共为选择的物体添加{add_count * self.SwapsID_amount}个空交换ID属性")
+
         return {'FINISHED'}
-    
+
     def invoke(self, context, event):
         wm = context.window_manager
         return wm.invoke_props_dialog(self)
 
-    
-    
-    
 
-    
+
+
+
+
 #endregion
 
 #region Operators: Entries
@@ -2733,7 +2774,7 @@ class ArchiveEntryOperator(Operator):
 
         Global_TocManager.SelectEntries([Entry])
         return {'FINISHED'}
-    
+
 class MaterialShaderVariableEntryOperator(Operator):
     bl_label = "Shader Variable"
     bl_idname = "helldiver2.material_shader_variable"
@@ -2763,7 +2804,7 @@ class MaterialShaderVariableEntryOperator(Operator):
 
     def invoke(self, context, event):
         return context.window_manager.invoke_props_dialog(self)
-    
+
 class MaterialShaderVariableColorEntryOperator(Operator):
     bl_label = "Color Picker"
     bl_idname = "helldiver2.material_shader_variable_color"
@@ -2793,13 +2834,13 @@ class MaterialShaderVariableColorEntryOperator(Operator):
         else:
             self.report({'ERROR'}, f"Could not find entry for ID: {self.object_id}")
             return {'CANCELLED'}
-        
+
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
 
         return {'FINISHED'}
-    
+
     def invoke(self, context, event):
         Entry = Global_TocManager.GetEntry(self.object_id, MaterialID)
         if Entry:
@@ -2873,7 +2914,7 @@ class DuplicateEntriesOperator(Operator):
     bl_label = "Duplicate Entries"
     bl_idname = "helldiver2.archive_duplicate_entries"
     bl_description = "先选择场景中的多个物体，再选择一个条目来批量复制条目，条目名称会从选中的物体中获取材质名"
-    
+
     @classmethod
     def poll(cls, context):
         if context.selected_objects != None:
@@ -2883,7 +2924,7 @@ class DuplicateEntriesOperator(Operator):
             return True
         else:
             return False
-        
+
     object_id: StringProperty()
     object_typeid: StringProperty()
     def execute(self, context):
@@ -2900,19 +2941,19 @@ class DuplicateEntriesOperator(Operator):
                                 else:
                                     self.report({"ERROR"}, f"物体{obj.name}的材质槽{slot}不是数字")
                                     return {'CANCELLED'}
-                            
+
                         else:
                             self.report({'WARNING'}, f"物体{obj.name}没有材质槽，已跳过")
                             continue
                     else:
                         self.report({'WARNING'}, f"物体{obj.name}没有Z_ObjectID，已跳过")
                         continue
-            
+
             New_set = set(NewFileID_list) # 去重
             for NewFileID in New_set:
                 Global_TocManager.DuplicateEntry(int(self.object_id), int(self.object_typeid), int(NewFileID))
             self.report({'INFO'}, f"已复制生成{len(New_set)}个条目")
-            
+
             return {'FINISHED'}
         else:
             self.report({'ERROR'}, "没有选中任何物体")
@@ -3032,7 +3073,7 @@ def ImportDump(self: Operator, Entry: TocEntry, filepath: str):
                 Entry.MaterialTemplate = Global_MaterialParentIDs.get(GetEntryParentMaterialID(Entry))
         if not Global_TocManager.IsInPatch(Entry):
             Global_TocManager.AddEntryToPatch(Entry.FileID, Entry.TypeID)
-            
+
         self.report({'INFO'}, f"Imported Raw Dump: {path}")
 
 #endregion
@@ -3058,7 +3099,7 @@ class ImportStingrayMeshOperator(Operator):
             else:
                 try:
                     Global_TocManager.Load(EntryID, UnitID)
-                    
+
                 except AQ_StaticMeshError as error: # 单独捕获静态网格错误，其他错误另外归类
                     StaticMeshError.append(EntryID)
                 except Exception as error:
@@ -3069,7 +3110,7 @@ class ImportStingrayMeshOperator(Operator):
             for entry_id in StaticMeshError:
                 StaticMeshFriendlyName.append(GetFriendlyNameFromID(entry_id, UnitID))
             self.report({'WARNING'}, f"导入的多个网格条目中存在全静态网格，ID名称包括： {StaticMeshFriendlyName} 无法导入，请开启导入静态网格后再导入")
-        
+
         if len(Errors) > 0:
             PrettyPrint("\nThese errors occurred while attempting to load meshes...", "error")
             idx = 0
@@ -3083,12 +3124,13 @@ class ImportStingrayMeshOperator(Operator):
 INDEPENDENT_PROJECT_ID_PROP = "HD2IR_ProjectId"
 INDEPENDENT_SAVED_PLAN_PROP = "HD2IR_LastSavedPackagePlan"
 INDEPENDENT_PHYSICS_REVISION_PROP = "HD2IR_LastSavedPhysicsRevision"
-INDEPENDENT_SAVED_CONTEXTS_PROP = "HD2IR_SavedPackageContexts"
+INDEPENDENT_SAVED_CONTEXTS_PROP = saved_contexts.SCENE_PROPERTY
 
 from .hd2_system.armor_cleanup import (
     retained_cleanup_rows,
     build_cleanup_plan, make_point_unit, validate_point_unit,
 )
+from .hd2_system import legacy_armor_cleanup
 
 
 def _independent_project_id(scene):
@@ -4579,15 +4621,16 @@ def _compile_independent_physics(context, plan, *, patch=None, morph_recipe=_MOR
         weighted_bones_by_unit=unit_weights,
         rig_gender=plan['rig_gender'],
     )
-    from .hd2_system.clothing_pose import enabled_rules, attach_single_unit_resources, CAPABILITY as POSE_CAPABILITY
+    from .hd2_system.clothing_pose import enabled_rules, attach_single_unit_resources, CAPABILITY as POSE_CAPABILITY, CAPABILITY_V2 as POSE_CAPABILITY_V2
     has_pose=bool(enabled_rules(authoring_project))
     if bridge is None or (not authoring_project.get("chains") and not has_pose):
         compiled = compile_rig_pack(plan, rig_document)
     elif plan.get('content_domain') == 'BODY':
         from .hd2_system.shared_physics import compile_shared_physics_pack, CAPABILITY_RUNTIME
         compiled = compile_shared_physics_pack(plan, authoring_project, weighted,
-            weighted, rig_document, physbone_build, runtime_capabilities=(CAPABILITY_RUNTIME,POSE_CAPABILITY),
-            weighted_bones_by_unit=unit_weights)
+            weighted, rig_document, physbone_build, runtime_capabilities=(CAPABILITY_RUNTIME,POSE_CAPABILITY,POSE_CAPABILITY_V2),
+            weighted_bones_by_unit=unit_weights,
+            unify_arm_rest=bool(armature.get("HD2IR_UnifyArmRest", False)))
     else:
         compiled = (compile_physics_pack(plan, authoring_project, weighted, rig_document, physbone_build)
                     if authoring_project.get('chains') else compile_rig_pack(plan,rig_document))
@@ -4657,6 +4700,11 @@ def _write_independent_physics_archive(patch_path, compiled, runtime_manifest=No
             if archive.testzip() is not None:
                 raise ValueError('配套 ZIP 回读校验失败')
         os.replace(temporary, target)
+        if compiled and compiled.get('author_export_receipt'):
+            try:
+                author_credit.remember_export(compiled)
+            except OSError as error:
+                print(f'配套已导出，本机作者记录未能保存：{error}')
     except BaseException:
         try:
             os.unlink(temporary)
@@ -5036,6 +5084,201 @@ class IndependentArmorCleanupOperator(Operator):
             PrettyPrint(traceback.format_exc(), "error")
             return {'CANCELLED'}
 
+def _legacy_cleanup_point_entry(source):
+    # Resolve shared geometry from the base game only. The resulting point Unit
+    # owns its buffers, leaving the shared composite and other helmets untouched.
+    class GameGeometryAssets:
+        def GetEntry(self, uid, kind):
+            if kind != CompositeUnitID:
+                return None
+            original = Global_TocManager.GetEntryFromGameArchive(uid, kind)
+            if original is None:
+                return None
+            composite = StingrayCompositeUnit()
+            composite.Serialize(MemoryStream(original.TocData), MemoryStream(original.GpuData))
+            entry = deepcopy(original)
+            entry.LoadedData = composite
+            return entry
+
+        def Load(self, *_args):
+            pass  # GetEntry already decoded the composite without Blender data.
+
+    unit = StingrayMeshFile()
+    unit.NameHash = source.FileID
+    unit.LoadMaterialSlotNames = False
+    unit.CreateBlendMaterials = False
+    unit.Serialize(MemoryStream(source.TocData), MemoryStream(source.GpuData), GameGeometryAssets())
+    point = make_point_unit(unit)
+    toc, gpu = MemoryStream(IOMode='write'), MemoryStream(IOMode='write')
+    point.Serialize(toc, gpu, GameGeometryAssets())
+    decoded = StingrayMeshFile()
+    decoded.NameHash = source.FileID
+    decoded.LoadMaterialSlotNames = False
+    decoded.CreateBlendMaterials = False
+    decoded.Serialize(MemoryStream(toc.Data), MemoryStream(gpu.Data), GameGeometryAssets())
+    validate_point_unit(decoded)
+    entry = deepcopy(source)
+    entry.SetData(toc.Data, gpu.Data, b'')
+    entry.IsLoaded = False
+    entry.LoadedData = None
+    entry.IsSelected = False
+    return entry
+
+
+def _apply_legacy_armor_cleanup(identifier, single, clean_chest):
+    manager = Global_TocManager
+    patch = manager.ActivePatch
+    if patch is None:
+        raise IndependentPackagingError('请先创建或激活一个 Patch')
+    row, ids, skipped = legacy_armor_cleanup.candidates(
+        identifier, single, clean_chest,
+        (entry.FileID for entry in patch.TocEntries if entry.TypeID == UnitID))
+    prepared = []
+    with manager.game_archive_read_cache():
+        for uid in ids:
+            source = manager.GetEntryFromGameArchive(uid, UnitID)
+            if source is None:
+                raise IndependentPackagingError(f'游戏资源中找不到甲片/配件 Unit {uid:016x}，请检查游戏目录与索引')
+            try:
+                prepared.append(_legacy_cleanup_point_entry(source))
+            except Exception as error:
+                raise IndependentPackagingError(f'甲片/配件 Unit {uid:016x} 无法生成点网格：{error}') from error
+    if manager.ActivePatch is not patch:
+        raise IndependentPackagingError('当前 Patch 已改变，请重新选择要清理的护甲')
+    # New entries only. Restore containers on the original Patch if commit fails,
+    # retaining all existing Entry identities and the current activation/selection.
+    entries = list(patch.TocEntries)
+    lookup = {kind: dict(values) for kind, values in patch.TocDict.items()}
+    types = list(patch.TocTypes)
+    try:
+        for entry in prepared:
+            patch.AddEntry(entry, ReloadUI=False)
+        if prepared:
+            patch.UpdateTypes()
+    except BaseException:
+        patch.TocEntries, patch.TocDict, patch.TocTypes = entries, lookup, types
+        raise
+    return row['label'], len(prepared), skipped
+
+
+# Blender enum callbacks require the referenced strings to stay alive.
+_LEGACY_CLEANUP_ENUMS = {}
+
+
+def _legacy_cleanup_items(self, context):
+    single = self.single_armor if self.selection_ready else AQ_PublicClass.get_addon_prefs().ShowSingleArmor
+    if single not in _LEGACY_CLEANUP_ENUMS:
+        _LEGACY_CLEANUP_ENUMS[single] = legacy_armor_cleanup.enum_items(single)
+    return _LEGACY_CLEANUP_ENUMS[single]
+
+
+class LegacyArmorCleanupOperator(Operator):
+    bl_label = "一键清理未存储甲片（旧版）"
+    bl_idname = "helldiver2.legacy_armor_cleanup"
+    bl_description = "清理旧版护甲其他甲片/配件或头盔配件，需要手动确认需要清理的护甲编号，会将空物体甲片/配件直接加入当前patch"
+    bl_property = 'armor'
+
+    armor: EnumProperty(name='护甲 / 头盔配件', items=_legacy_cleanup_items)
+    single_armor: BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    clean_chest: BoolProperty(default=True, options={'HIDDEN', 'SKIP_SAVE'})
+    selection_ready: BoolProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    patch_identity: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+
+    @classmethod
+    def poll(cls, context):
+        return (not context.scene.Hd2ToolPanelSettings.IndependentPackagingMode
+                and Global_TocManager.ActivePatch is not None)
+
+    def invoke(self, context, event):
+        prefs = AQ_PublicClass.get_addon_prefs()
+        self.single_armor, self.clean_chest = prefs.ShowSingleArmor, prefs.CleanChestArmor
+        self.selection_ready = True
+        self.patch_identity = str(id(Global_TocManager.ActivePatch))
+        context.window_manager.invoke_search_popup(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        try:
+            if context.scene.Hd2ToolPanelSettings.IndependentPackagingMode:
+                raise IndependentPackagingError('请关闭独立封包模式后使用普通护甲清理')
+            if self.selection_ready and self.patch_identity != str(id(Global_TocManager.ActivePatch)):
+                raise IndependentPackagingError('选择期间当前 Patch 已改变，请重新打开护甲列表')
+            prefs = AQ_PublicClass.get_addon_prefs()
+            label, count, skipped = _apply_legacy_armor_cleanup(
+                self.armor, self.single_armor if self.selection_ready else prefs.ShowSingleArmor,
+                self.clean_chest if self.selection_ready else prefs.CleanChestArmor)
+            self.report({'INFO'}, f'{label}：已添加 {count} 个点网格，保留 {skipped} 个当前 Patch 已有条目；请导出 Patch')
+            return {'FINISHED'}
+        except Exception as error:
+            self.report({'ERROR'}, f'普通护甲清理未完成：{error}')
+            PrettyPrint(traceback.format_exc(), 'error')
+            return {'CANCELLED'}
+
+
+class _MeshSaveTransaction:
+    """Keep the old Patch entries until all selected meshes pass their seam callbacks."""
+
+    def __init__(self, manager, context):
+        patch = manager.ActivePatch
+        self.entries = patch.TocEntries.copy()
+        self.index = {kind: entries.copy() for kind, entries in patch.TocDict.items()}
+        self.types = patch.TocTypes
+        self.states = {}
+        self.selected_entries = manager.SelectedEntries.copy()
+        self.last_entry = manager.LastSelected
+        self.objects = tuple(context.selected_objects)
+        self.active = context.view_layer.objects.active
+
+    def protect(self, entry):
+        if (entry.TypeID not in (UnitID, BoneID, StateMachineID, AnimationID)
+                or self.index.get(entry.TypeID, {}).get(entry.FileID) is not entry
+                or entry in self.states):
+            return
+        # SetData replaces the byte buffers. Only decoded objects can be edited in place.
+        # GetMeshData already creates its own working copy when remapping an animation.
+        self.states[entry] = vars(entry).copy()
+        if entry.IsLoaded and entry.TypeID != AnimationID:
+            entry.LoadedData = deepcopy(entry.LoadedData)
+
+    def restore(self, manager, context):
+        patch = manager.ActivePatch
+        for entry, state in self.states.items():
+            vars(entry).clear()
+            vars(entry).update(state)
+        patch.TocEntries[:] = self.entries
+        patch.TocDict.clear()
+        patch.TocDict.update(self.index)
+        patch.TocTypes = self.types
+        manager.SelectedEntries[:] = self.selected_entries
+        manager.LastSelected = self.last_entry
+        for obj in context.selected_objects:
+            obj.select_set(False)
+        for obj in self.objects:
+            obj.select_set(True)
+        context.view_layer.objects.active = self.active
+
+
+def _protect_mesh_save(function):
+    @wraps(function)
+    def execute(self, context):
+        manager = Global_TocManager
+        if (not export_hooks.has_hooks(export_hooks.PREPARE_MESH_SEAMS)
+                or context.scene.Hd2ToolPanelSettings.IndependentPackagingMode
+                or context.mode != 'OBJECT' or manager.ActivePatch is None
+                or manager._mesh_save_transaction is not None):
+            return function(self, context)
+        transaction = manager._mesh_save_transaction = _MeshSaveTransaction(manager, context)
+        committed = False
+        try:
+            result = function(self, context)
+            committed = 'FINISHED' in result
+            return result
+        finally:
+            manager._mesh_save_transaction = None
+            if not committed:
+                transaction.restore(manager, context)
+    return execute
+
 
 class SaveStingrayMeshOperator(Operator):
     bl_label  = "Save Mesh"
@@ -5049,8 +5292,8 @@ class SaveStingrayMeshOperator(Operator):
         return object is not None and object.type == "MESH"
 
     object_id: StringProperty()
+    @_protect_mesh_save
     def execute(self, context):
-        global Global_BoneNames
         scn = context.scene
         object = bpy.context.active_object
         if (
@@ -5068,6 +5311,15 @@ class SaveStingrayMeshOperator(Operator):
         if object is not None and object.type == 'MESH' and object.data.shape_keys is not None:
             self.report({'ERROR'}, morph_format.EXPORT_UNAVAILABLE + "，请先应用或移除形态键后再保存")
             return {'CANCELLED'}
+        try:
+            return self._save_mesh(context, self.object_id)
+        except export_hooks.HookError as error:
+            self.report({'ERROR'}, str(error))
+            return {'CANCELLED'}
+
+    def _save_mesh(self, context, object_id, *, materials_prepared=False):
+        scn = context.scene
+        object = context.active_object
         addon_prefs = AQ_PublicClass.get_addon_prefs()
         # 检查Patch
         has_patch =  Global_TocManager.CheckActivePatch()
@@ -5080,18 +5332,17 @@ class SaveStingrayMeshOperator(Operator):
         if object == None:
             self.report({"ERROR"}, "没有物体被选中，必须先选择一个物体再点击保存")
             return {'CANCELLED'}
-        if addon_prefs.SaveUseAutoSmooth and 'HD2SDK_MorphSmoothingPrepared' not in object:
-            _enable_full_mesh_smoothing(object.data)
-
-
         try:
             ID = object["Z_ObjectID"]
         except:
             self.report({'ERROR'}, f"{object.name} 没有HD2自定义属性")
             return{'CANCELLED'}
-        # 材质名称检查与修正
-        for idx in range(len(object.material_slots)):
-            CheckValidMaterial(object,idx)
+        if not materials_prepared:
+            clean_slot = _preflight_material_slots(_selected_unit_meshes(object, context))
+            for idx in range(len(object.material_slots)):
+                clean_slot(object, idx)
+        if addon_prefs.SaveUseAutoSmooth and 'HD2SDK_MorphSmoothingPrepared' not in object:
+            _enable_full_mesh_smoothing(object.data)
 
         # SwapID = ""
         SwapID_list = []
@@ -5198,7 +5449,7 @@ class SaveStingrayMeshOperator(Operator):
             if not wasSaved:
                 self.report({"ERROR"}, f"保存失败 unit {bpy.context.selected_objects[0].name}.")
                 return{'CANCELLED'}
-            self.report({'INFO'}, f"已保存 Unit Object ID: {self.object_id}")
+            self.report({'INFO'}, f"已保存 Unit Object ID: {object_id}")
 
 
         return{'FINISHED'}
@@ -5213,6 +5464,7 @@ class BatchSaveStingrayMeshOperator(Operator):
         return len(context.selected_objects) > 0
 
 
+    @_protect_mesh_save
     def execute(self, context):
         if context.scene.Hd2ToolPanelSettings.IndependentPackagingMode:
             return bpy.ops.helldiver2.independent_package_save()
@@ -5233,21 +5485,29 @@ class BatchSaveStingrayMeshOperator(Operator):
         if context.mode != 'OBJECT':
             self.report({'ERROR'}, f"不在物体模式下，当前模式: {context.mode}，保存取消")
             return {'CANCELLED'}
-        
+
         mesh_obj = []
         for i in objects:
             if i.type == "MESH":
                 mesh_obj.append(i)
         num_initially_selected = len(mesh_obj)
         num_meshes = num_initially_selected
-        
+        slots_preflighted = False
+        if any(obj.material_slots for obj in mesh_obj):
+            try:
+                clean_slot = _preflight_material_slots(obj for obj in mesh_obj if "Z_ObjectID" in obj)
+                slots_preflighted = clean_slot is _clean_material_slot_name
+            except export_hooks.HookError as error:
+                self.report({'ERROR'}, str(error))
+                return {'CANCELLED'}
+
         if addon_prefs.SaveUseAutoSmooth:
             for i in objects:
                 if i.type == "MESH":
                     _enable_full_mesh_smoothing(i.data)
-        
+
         IDs = []
-        for object in objects:
+        for object in mesh_obj:
             try:
                 object["Z_SwapID"]
             except:
@@ -5259,11 +5519,11 @@ class BatchSaveStingrayMeshOperator(Operator):
             SwapID_keys = [key for key in object.keys() if key.startswith("Z_SwapID_")]
             try:
                 ID = object["Z_ObjectID"]
-                
+
                 # 材质名称检查与修正
                 for idx in range(len(object.material_slots)):
-                    CheckValidMaterial(object,idx)
-                
+                    clean_slot(object, idx)
+
                 if SwapID_keys:
                     for key in SwapID_keys:
                         if object[key] != "" :
@@ -5272,12 +5532,15 @@ class BatchSaveStingrayMeshOperator(Operator):
                             else:
                                 self.report({"ERROR"}, f"Object: {object.name} 的转换ID: {object[key]} 不是纯数字.")
                                 return {'CANCELLED'}
-                
+
 
                 IDitem = [ID, SwapID_list]
                 if IDitem not in IDs:
                     IDs.append(IDitem)
-                    
+
+            except export_hooks.HookError as error:
+                self.report({'ERROR'}, str(error))
+                return {'CANCELLED'}
             except:
                 pass
 
@@ -5299,16 +5562,20 @@ class BatchSaveStingrayMeshOperator(Operator):
 
         # print(f"IDs: {IDs} selected_objects: {bpy.context.selected_objects}")
         if IDs and bpy.context.selected_objects:
-            MeshData = GetObjectsMeshData(Global_TocManager, Global_BoneNames)
+            try:
+                MeshData = GetObjectsMeshData(Global_TocManager, Global_BoneNames)
+            except export_hooks.HookError as error:
+                self.report({'ERROR'}, str(error))
+                return {'CANCELLED'}
             for i, IDitem in enumerate(IDs):
                 ID = IDitem[0]
                 SwapID_list = IDitem[1]
                 Entry = entries[i]
                 if Entry is None:
                     continue
-                
+
                 MeshList = MeshData[ID]
-                
+
                 have_self_id = False
                 if SwapID_list:
                     # 预先检查是否有自身ID,有就放到末尾
@@ -5321,7 +5588,7 @@ class BatchSaveStingrayMeshOperator(Operator):
                         SwapID_list.remove(ID)
                         #将其放到末尾
                         SwapID_list.append(ID)
-                    
+
                     for mesh_index, mesh in MeshList.items():
                         try:
                             if Entry.LoadedData.RawMeshes[mesh_index].DEV_BoneInfoIndex == -1 and mesh.DEV_BoneInfoIndex > -1:
@@ -5385,7 +5652,7 @@ class BatchSaveStingrayMeshOperator(Operator):
         if errors:
             self.report({'ERROR'}, f"保存网格时发生错误。请点击这里查看。")
         PrettyPrint(f"保存网格耗时: {time.time()-start}")
-                
+
         return{'FINISHED'}
 
 #endregion
@@ -5444,7 +5711,7 @@ class ExportTextureOperator(Operator, ExportHelper):
             with open(self.filepath, 'w+b') as f:
                 f.write(Entry.LoadedData.ToDDS())
         return{'FINISHED'}
-    
+
     def invoke(self, context, _event):
         if not self.filepath:
             blend_filepath = context.blend_data.filepath
@@ -5505,7 +5772,7 @@ class SaveTextureFromDDSOperator(Operator, ImportHelper):
                 Entry.SetData(Toc.Data, Gpu.Data, Stream.Data, False)
 
                 Global_TocManager.Save(int(self.object_id), TexID)
-        
+
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
@@ -5528,7 +5795,7 @@ class SaveMaterialOperator(Operator):
         if not has_patch:
             self.report({'ERROR'}, f"没有激活的Patch，无法保存，请先创建一个Patch。")
             return{'CANCELLED'}
-        
+
         EntriesIDs = IDsFromString(self.object_id)
         for EntryID in EntriesIDs:
             Global_TocManager.Save(int(EntryID), MaterialID)
@@ -5647,7 +5914,7 @@ class AddMaterialOperator(Operator):
     bl_label = "Add Material"
     bl_idname = "helldiver2.material_add"
     bl_description = "添加材质,需要激活一个Patch"
-    
+
     @classmethod
     def poll(cls, context):
         has_patch =  Global_TocManager.CheckActivePatch()
@@ -5670,7 +5937,7 @@ class AddMaterialOperator(Operator):
             return _AddUltraMaterialEntry(context, 'ultra_translucent', self.report)
         if self.selected_material == 'ultra_translucent_depth_prepass':
             return bpy.ops.helldiver2.material_add_ultra_translucent_depth_cull('INVOKE_DEFAULT')
-        
+
         Entry = TocEntry()
         Entry.FileID = r.randint(1, 0xffffffffffffffff)
         Entry.TypeID = MaterialID
@@ -5689,7 +5956,7 @@ class AddMaterialOperator(Operator):
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
-        
+
         return{'FINISHED'}
 
     def invoke(self, context, event):
@@ -5740,14 +6007,14 @@ class SetMaterialTexture(Operator, ImportHelper):
             text = ('仅所选槽使用新的纹理 ID；其他槽和旧纹理保留' if context.scene.Hd2ToolPanelSettings.GenerateRandomTextureIDs
                     else '保留纹理 ID：所有引用此 ID 的材质会一起更新')
             self.layout.label(text=text, icon='INFO')
-    
+
     # def ColorSpaceEnum():
     #     return [("sRGB", "sRGB", ""), ("Linear", "Linear", "")]
 
     # SaveColorSpace: EnumProperty(name="色彩空间", items=[("Linear", "Linear", ""),("sRGB", "sRGB", "")])
-   
-    
-    
+
+
+
     # def draw(self, context):
     #     addon_prefs = AQ_PublicClass.get_addon_prefs()
     #     is_tga_on = addon_prefs.tga_Tex_Import_Switch
@@ -5758,31 +6025,31 @@ class SetMaterialTexture(Operator, ImportHelper):
     #         layout.label(text="导入的纹理在保存时将会转换为下列的色彩空间",icon="INFO")
     #         layout.label(text="纹理色彩空间为：")
     #         layout.prop(self, "SaveColorSpace")
-            
-    
+
+
     def addprefix(self, path, prefix):
         Ori_filename = os.path.basename(path)
-        
+
         add_prefix_in_path = os.path.join(os.path.dirname(path), f"{prefix}"+ Ori_filename)
         return add_prefix_in_path
-    
+
     def execute(self, context):
         Entry = Global_TocManager.GetEntry(int(self.object_id), MaterialID)
         if Entry != None:
             if Entry.IsLoaded:
                 # if self.SaveColorSpace == "sRGB" and ".tga" in os.path.basename(self.filepath):
-                    
+
                 #     Entry.LoadedData.DEV_DDSPaths[self.tex_idx] = self.addprefix(path=self.filepath,prefix="[-_彩色_-]")
                 if ".tga" in os.path.basename(self.filepath) or ".png" in os.path.basename(self.filepath):
-                    
+
                     Entry.LoadedData.DEV_DDSPaths[self.tex_idx] = self.addprefix(path=self.filepath,prefix="[-_线性_-] ")
                 else:
-                    
+
                     Entry.LoadedData.DEV_DDSPaths[self.tex_idx] = self.filepath
         # Redraw
         for area in context.screen.areas:
             if area.type == "VIEW_3D": area.tag_redraw()
-        
+
         return{'FINISHED'}
     def invoke(self, context, event):
 
@@ -5805,12 +6072,12 @@ class SetMaterialTexture(Operator, ImportHelper):
             self.filter_glob = "*.tga;*.dds"
         elif is_png_on and not is_tga_on:
             self.filter_glob = "*.png;*.dds"
-            
+
         context.window_manager.fileselect_add(self)
         return {'RUNNING_MODAL'}
-            
-        
-        
+
+
+
 
 #endregion
 
@@ -5819,13 +6086,13 @@ class ImportStingrayAnimationOperator(Operator):
     bl_label = "Import Animation"
     bl_idname = "helldiver2.archive_animation_import"
     bl_description = "导入动画到场景中，必须选择一个骨架"
-    
+
     @classmethod
     def poll(cls, context):
         object = context.active_object
         return object is not None and object.type == "ARMATURE"
-    
-    
+
+
     object_id: StringProperty()
     def execute(self, context):
         # check if armature selected
@@ -5844,18 +6111,18 @@ class ImportStingrayAnimationOperator(Operator):
             self.report({'ERROR'}, f"Encountered an error whilst importing animation. See Console for more info.")
             return {'CANCELLED'}
         return{'FINISHED'}
-        
+
 class SaveStingrayAnimationOperator(Operator):
     bl_label  = "Save Animation"
     bl_idname = "helldiver2.archive_animation_save"
     bl_description = "保存动画，必须选择一个骨架"
-    
+
     @classmethod
     def poll(cls, context):
         object = context.active_object
         return object is not None and object.type == "ARMATURE"
-    
-    
+
+
     def execute(self, context):
         if PatchesNotLoaded(self):
             return{'CANCELLED'}
@@ -6374,19 +6641,19 @@ class LoadArchivesOperator(Operator):
                 message = "当前文件路径无效，请在设置中更改"
             self.report({'ERROR'}, message )
             return{'CANCELLED'}
-        
-    
+
+
 class ManuallyLoadArchivesOperator(Operator):
     bl_label = "Load Archive By ID"
     bl_idname = "helldiver2.archives_import_manual"
     bl_description = "通过Archive ID手动加载Archive"
 
     archive_id: StringProperty(name="Archive ID")
-    
+
     @classmethod
     def poll(cls, context):
         return True
-    
+
     def execute(self, context):
         global Global_TocManager
 
@@ -6411,7 +6678,7 @@ class ManuallyLoadArchivesOperator(Operator):
                 message = "Current Filepath is Invalid. Change This in Settings"
             self.report({'ERROR'}, message )
             return{'CANCELLED'}
-    
+
     def invoke(self, context, event):
         self.archive_id = ""
         return context.window_manager.invoke_props_dialog(self)
@@ -6427,7 +6694,7 @@ class DecompressSlimPackage(Operator):
     bl_description = "通过Archive ID从精简版中解压导出Archive"
 
     archive_id: StringProperty(name="Archive ID")
-    
+
     def execute(self, context):
         global Global_TocManager
         addon_prefs = AQ_PublicClass.get_addon_prefs()
@@ -6447,7 +6714,7 @@ class DecompressSlimPackage(Operator):
         if not output_folder:
             tempdir = tempfile.gettempdir()
             output_folder = tempdir
-        
+
         if path != "" and (os.path.exists(path) or is_slim_version()):
             # slim_init(game_data_folder)
             content = reconstruct_package_from_bundles(package_name)
@@ -6464,23 +6731,23 @@ class DecompressSlimPackage(Operator):
             if content:
                 with open(os.path.join(output_folder, f"{package_name}.stream"), 'wb') as f:
                     f.write(content)
-                    
+
             name = f"{GetArchiveNameFromID(ID)} {ID}"
             self.report({'INFO'}, f"解压导出 {name} 到 {output_folder}")
-            
-            
+
+
             return{'FINISHED'}
-        
-        
+
+
         else:
             message = "Archive Failed to Decompress"
             if not os.path.exists(self.paths_str):
                 message = "Current Filepath is Invalid. Change This in Settings"
             self.report({'ERROR'}, message )
             return{'CANCELLED'}
-    
-    
-    
+
+
+
     def invoke(self, context, event):
         self.archive_id = ""
         return context.window_manager.invoke_props_dialog(self)
@@ -6493,23 +6760,23 @@ class ExportArchiveListOperator(Operator):
     bl_idname = "helldiver2.export_archive_list"
     bl_label = "Export Archive List"
     bl_description = "从精简版游戏数据中导出完整的Archive列表到文本文件"
-    
+
     @classmethod
     def poll(cls, context):
         addon_prefs = AQ_PublicClass.get_addon_prefs()
         return is_slim_version() and addon_prefs.adv_full_package_list_export_path
-    
+
     def execute(self, context):
         addon_prefs = AQ_PublicClass.get_addon_prefs()
-        
+
         output_folder = addon_prefs.adv_full_package_list_export_path
-        
+
         file_name = "full_archive_list.txt"
-        
+
         if os.path.exists(os.path.join(output_folder, file_name)):
             # 存在则删除原文件
             os.remove(os.path.join(output_folder, file_name))
-        
+
         with open(os.path.join(output_folder, file_name), 'w', encoding='utf-8') as log_file:
             for key in get_full_package_list():
                 log_file.write(f"{key}\n")
@@ -6536,11 +6803,11 @@ class SearchArchivesOperator(Operator):
         "音频",
         "视频",
     ]
-    
+
     @classmethod
     def poll(cls, context):
         return True
-    
+
     def draw(self, context):
         global Global_updatearchivelistCN_list
         layout = self.layout
@@ -6552,12 +6819,23 @@ class SearchArchivesOperator(Operator):
             self.PrevSearch = self.SearchField
 
             self.ArchivesToDisplay = []
+            query = self.SearchField.lower()
+            packages = None
+            if Global_gamepathIsValid and slim.game_data_folder == Global_gamepath:
+                if is_slim_version():
+                    packages = slim.package_contents or None
+                else:
+                    packages = {}  # Loose archives are looked up by their exact filename.
             for Entry in Global_updatearchivelistCN_list:
-                if Entry["Description"].lower().find(self.SearchField.lower()) != -1 or self.SearchField.lower() in Entry["Classify"]:
+                if (query in Entry["Description"].lower() or query in Entry.get("EquipmentName", "").lower()
+                        or query in Entry["Classify"]):
                     if not set(Entry["Classify"]).issubset(set(self.hide_classify)) and self.hide_classify[3] not in Entry["Classify"] and Entry["Classify"] and Entry["Description"].find("None") == -1:
 
-                        self.ArchivesToDisplay.append([Entry["Classify"], Entry["Description"], Entry["ArchiveID"]])
-    
+                        archive = Entry["ArchiveID"]
+                        missing = ("EquipmentName" in Entry and packages is not None and archive not in packages
+                                   and not os.path.isfile(os.path.join(Global_gamepath, archive)))
+                        self.ArchivesToDisplay.append([Entry["Classify"], Entry["Description"], archive, missing])
+
         if self.SearchField != "" and len(self.ArchivesToDisplay) == 0:
             row = layout.row(); row.label(text="没有找到匹配的Archive")
             row = layout.row(); row.label(text="收集表中有的条目却不在这里？")
@@ -6571,7 +6849,11 @@ class SearchArchivesOperator(Operator):
                 row = box.row()
                 row.label(text=str(Archive[0]).strip("[").strip("]")+": "+ Archive[1], icon='GROUP')
                 row.scale_x = 1.5
-                row.operator("helldiver2.archives_import", icon= 'FILE_NEW', text="").paths_str = os.path.join(Global_gamepath, Archive[2])
+                if Archive[3]:
+                    row.label(text="当前游戏版本无此归档", icon='INFO')
+                action = row.row()
+                action.enabled = not Archive[3]
+                action.operator("helldiver2.archives_import", icon='FILE_NEW', text="").paths_str = os.path.join(Global_gamepath, Archive[2])
 
     def execute(self, context):
         return {'FINISHED'}
@@ -6642,7 +6924,7 @@ class HelpOperator(Operator):
         url = "https://docs.google.com/document/d/1SF7iEekmxoDdf0EsJu1ww9u2Cr8vzHyn2ycZS7JlWl0"
         webbrowser.open(url, new=0, autoraise=True)
         return{'FINISHED'}
-    
+
 class ButtonAQGitHub(bpy.types.Operator):
     bl_idname = "helldiver2.aq_githubweb"
     bl_label = "GitHub"
@@ -6708,7 +6990,7 @@ class CopyCustomPropertyOperator(Operator):
 
     def execute(self, context):
         global stored_custom_properties
-        
+
         selectedObjects = context.selected_objects
         if len(selectedObjects) == 0:
             self.report({'WARNING'}, "没有选中的网格")
@@ -6751,7 +7033,7 @@ class PasteCustomPropertyOperator(Operator):
 
         self.report({'INFO'}, f"粘贴了 {len(stored_custom_properties)} 个自定义属性")
         return {'FINISHED'}
-    
+
 class CopyDecimalIDOperator(Operator):
     bl_label = "Copy ID"
     bl_idname = "helldiver2.copy_decimal_id"
@@ -6766,12 +7048,12 @@ class CopyDecimalIDOperator(Operator):
         except:
             self.report({'ERROR'}, f"网格: {object.name} 没有 Helldivers 属性 ID")
             return {'CANCELLED'}
-        
+
         CopyToClipboard(ID)
         self.report({'INFO'}, f"复制了 {object.name} 的物体 {ID}")
         return {'FINISHED'}
-    
-    
+
+
 class ButtonAQSDKGitHub(bpy.types.Operator):
     bl_idname = "aqsdk_web.githubweb"
     bl_label = "aqsdk_GitHub"
@@ -6790,7 +7072,7 @@ class ButtonAQSDKBilibili(bpy.types.Operator):
     def execute(self, context):
         webbrowser.open("https://space.bilibili.com/3493298962434150")
         return {"FINISHED"}
-    
+
 def CustomPropertyContext(self, context):
     layout = self.layout
     layout.separator()
@@ -6817,7 +7099,7 @@ def CustomBoneContext(self, context):
     layout.operator("helldiver2.set_bone_animated", text="设置骨骼为动画状态", icon='ARMATURE_DATA').value = True
     layout.operator("helldiver2.set_bone_animated", text="设置骨骼为非动画状态", icon='ARMATURE_DATA').value = False
     layout.operator("helldiver2.add_light", text="添加 HD2 灯光", icon='OUTLINER_OB_LIGHT')
-       
+
 def EnsureArmatureAnimationMapping(state_machine_id):
     """Resolve real state-machine references even for animation-only Patches."""
     state_machine_id = int(state_machine_id)
@@ -6853,12 +7135,12 @@ class SearchArmatureAnimationsOperator(Operator):
         # Filtering must not change PatchOnly, visibility, or the user's folds.
         context.scene.Hd2ToolPanelSettings.SearchField = str(state_machine_id)
         return {"FINISHED"}
-    
+
 class SetBoneAnimatedOperator(Operator):
     bl_label = "Set bone animated state"
     bl_idname = "helldiver2.set_bone_animated"
     bl_description = "Sets selected bones' animated state"
-    
+
     value: BoolProperty(default=True)
     def execute(self, context):
         if bpy.context.object.mode != "EDIT":
@@ -7040,7 +7322,7 @@ class Hd2ToolPanelSettings(PropertyGroup):
     )
     IndependentProjectName : StringProperty(
         name="独立项目名称",
-        description="显示在运行时清单中的项目名；项目UUID会另行随Blend保存以隔离Unit ID",
+        description="随最终配套包保存，若MOD组名称留空则会沿用此项名称",
         default="独立护甲项目",
     )
     IndependentAuthorName : StringProperty(name="作者署名", default="", maxlen=80,
@@ -7168,7 +7450,7 @@ class HellDivers2ToolsPanel(Panel):
         elif Entry.TypeID == LuaID:
             row.operator("helldiver2.lua_export", icon='EXPORT', text="").object_id = str(Entry.FileID)
             row.operator("helldiver2.lua_import", icon='IMPORT', text="").object_id = str(Entry.FileID)
-            
+
         if Global_TocManager.IsInPatch(Entry):
             props = row.operator("helldiver2.archive_removefrompatch", icon='FAKE_USER_ON', text="")
             props.object_id     = str(Entry.FileID)
@@ -7210,7 +7492,9 @@ class HellDivers2ToolsPanel(Panel):
             row.prop(addon_prefs, "ShowQuickSwitch",text="显示快捷设置按钮")
             row.prop(addon_prefs, "ShowQuickTestButton",text="显示测试Mod按钮")
             row.prop(addon_prefs,"ShowZipPatchButton",text="显示打包Patch为Zip功能")
+            row.prop(addon_prefs, "ShowOrdinaryModelConverter",text="显示普通替换模型转换为IAS Pacth")
             row.prop(addon_prefs,"DisplayRenameButton",text="显示重命名按钮")
+            row.prop(addon_prefs,"ShowCleanArmorLegacy",text="显示清理普通护甲甲片/头盔配件功能")
             row = layout.row(); row.separator(); row.label(text="导入设置"); box = row.box(); row = box.grid_flow(columns=1)
             row.prop(scene.Hd2ToolPanelSettings, "ImportMaterials",text="导入材质")
             row.prop(scene.Hd2ToolPanelSettings, "ImportLods",text="导入Lods")
@@ -7238,7 +7522,7 @@ class HellDivers2ToolsPanel(Panel):
             row.prop(addon_prefs, "CustomGamePath",text="自定义游戏文件目录")
             row.prop(addon_prefs, "ShowLuaMenu",text="显示Lua相关功能")
             row.prop(addon_prefs, "advanced_mode",text="附加功能")
-            
+
             row = layout.row()
             row.separator()
             row.label(text=Global_gamepath)
@@ -7255,8 +7539,8 @@ class HellDivers2ToolsPanel(Panel):
             row.operator("helldiver2.add_swaps_id_prop", text="添加转移自定义ID属性", icon='ADD')
             if addon_prefs.advanced_mode:
                 row = layout.row(); row.alignment = 'CENTER';row.label(text="附加功能")
-                row = layout.row(); 
-                row.separator(); 
+                row = layout.row();
+                row.separator();
                 row.label(text="解压导出Archive"); box = row.box(); row = box.grid_flow(columns=1)
                 row.label(text="解压导出路径")
                 row.prop(addon_prefs, "adv_decompress_path", text="")
@@ -7286,12 +7570,14 @@ class HellDivers2ToolsPanel(Panel):
                 text="独立封包模式",
                 icon='PACKAGE',
             )
-            if scene.Hd2ToolPanelSettings.IndependentPackagingMode:
+            if not scene.Hd2ToolPanelSettings.IndependentPackagingMode:
+                runtime_group_ui.draw_ordinary_converter(box, scene.Hd2ToolPanelSettings, addon_prefs)
+            else:
                 row = box.row()
                 row.prop(scene.Hd2ToolPanelSettings, "IndependentProjectName", text="项目名称")
                 box.prop(scene.Hd2ToolPanelSettings, "IndependentAuthorName")
                 box.prop(scene.Hd2ToolPanelSettings, "IndependentAuthorHomepage")
-                runtime_group_ui.draw_runtime_group(box, scene.Hd2ToolPanelSettings)
+                runtime_group_ui.draw_runtime_group(box, scene.Hd2ToolPanelSettings, addon_prefs)
                 row = box.row()
                 row.prop(
                     scene.Hd2ToolPanelSettings,
@@ -7318,7 +7604,7 @@ class HellDivers2ToolsPanel(Panel):
                         text=(summary_prefix if index == 0 else '') + summary_line,
                         icon='INFO' if index == 0 else 'BLANK1',
                     )
-            
+
         row = layout.row(); row = layout.row()
         row.operator("helldiver2.archive_import_default", icon= 'SOLO_ON', text="")
         if addon_prefs.Layout_search_New:
@@ -7329,13 +7615,13 @@ class HellDivers2ToolsPanel(Panel):
         row.operator("helldiver2.archive_unloadall", icon= 'FILE_REFRESH', text="")
         row = layout.row()
         row.prop(scene.Hd2ToolPanelSettings, "LoadedArchives", text="Archives")
-        
+
         row.operator("helldiver2.archives_import_manual", icon= 'VIEWZOOM', text= "")
         if addon_prefs.Layout_search_New:
             row.operator("helldiver2.archive_import", icon= 'FILE_FOLDER',text="").is_patch = False
         else:
             row.operator("helldiver2.search_archives", icon= 'VIEWZOOM', text="")
-            
+
         # Draw Patch Stuff
         row = layout.row(); row = layout.row()
         row.operator("helldiver2.archive_createpatch", icon= 'COLLECTION_NEW', text="新建Patch")
@@ -7346,7 +7632,7 @@ class HellDivers2ToolsPanel(Panel):
         if addon_prefs.ShowZipPatchButton:
             row.operator("helldiver2.archive_zippatch_export",icon="EXPORT",text="导出为Zip")
         row.operator("helldiver2.patches_unloadall", icon= 'FILE_REFRESH', text="")
-        
+
         row = layout.row()
         row.prop(scene.Hd2ToolPanelSettings, "Patches", text="Patches")
         # if len(Global_TocManager.Patches) > 0:
@@ -7355,16 +7641,16 @@ class HellDivers2ToolsPanel(Panel):
         row.prop(scene.Hd2ToolPanelSettings,"IsChangeOutPath",icon = "FOLDER_REDIRECT",text="")
         row.operator("helldiver2.archive_import", icon= 'IMPORT', text="").is_patch = True
         #-------------add------------
-        
+
         # Get Display Data
         DisplayData = GetDisplayData()
         DisplayTocEntries = DisplayData[0]
         DisplayTocTypes   = DisplayData[1]
         DisplayTocArchivePath = DisplayData[2]
         DisplayTocPatchPath = DisplayData[3]
-        
+
         DisplayTocPatchPath_add = DisplayData[4]
-        
+
         if scene.Hd2ToolPanelSettings.IsRenamePatch:
             row = layout.row()
             row.label(text="重命名已经打开",icon="INFO")
@@ -7376,12 +7662,12 @@ class HellDivers2ToolsPanel(Panel):
             row = layout.row()
             row.prop(scene.Hd2ToolPanelSettings, "NewPatchName", text="修改为 ")
         if scene.Hd2ToolPanelSettings.IsChangeOutPath:
-            # PathSign = "\\" 
+            # PathSign = "\\"
             row = layout.row()
             row.label(text="修改Patch写入路径已经打开",icon="INFO")
             row = layout.row()
             row.prop(scene.Hd2ToolPanelSettings, "NewPatchOutPath", text="修改路径 ")
-            
+
         if DisplayTocPatchPath_add != "": #首先判断是否载入patch
             box = layout.box()
             row = box.row()
@@ -7416,7 +7702,16 @@ class HellDivers2ToolsPanel(Panel):
                 icon_only=True, emboss=False, text="Lua Export / Import / Rebuild Boot Patch")
             if scene.Hd2ToolPanelSettings.LuaPanel:
                 self.draw_lua_menu(box)
-        #---------------------------        
+        if (not scene.Hd2ToolPanelSettings.IndependentPackagingMode
+                and Global_TocManager.ActivePatch is not None and addon_prefs.ShowCleanArmorLegacy):
+            row = layout.row()
+            row.prop(addon_prefs,"ShowSingleArmor",text="忽略护甲污染")
+            row.prop(addon_prefs,"CleanChestArmor",text="清理胸甲甲片")
+            row = layout.row()
+            row.operator_context = 'INVOKE_DEFAULT'
+            row.operator("helldiver2.legacy_armor_cleanup",icon="MESH_DATA",text="清理普通护甲甲片/头盔配件")
+
+        #---------------------------
         # Draw Archive Contents
         row = layout.row(); row = layout.row()
         title = "无Archive载入"
@@ -7482,7 +7777,7 @@ class HellDivers2ToolsPanel(Panel):
                 elif Type.TypeID == ParticleID:
                     type_icon = 'PARTICLES'
                     if not addon_prefs.ShowParticles: continue
-                elif scene.Hd2ToolPanelSettings.ShowOthers: 
+                elif scene.Hd2ToolPanelSettings.ShowOthers:
                     if Type.TypeID == BoneID: type_icon = 'BONE_DATA'
                     elif Type.TypeID == WwiseBankID:  type_icon = 'OUTLINER_DATA_SPEAKER'
                     elif Type.TypeID == WwiseDepID: type_icon = 'OUTLINER_DATA_SPEAKER'
@@ -7504,18 +7799,18 @@ class HellDivers2ToolsPanel(Panel):
                     foldout = [str(Type.TypeID), fold]
                     Global_Foldouts.append(foldout)
                     PrettyPrint(f"Adding Foldout ID: {foldout}")
-                    
+
                 fold_icon = "DOWNARROW_HLT" if show else "RIGHTARROW"
                 # Draw Type Header
                 box = layout.box(); row = box.row()
                 typeName = GetTypeNameFromID(Type.TypeID)
                 split = row.split()
-                
+
                 sub = split.row(align=True)
                 sub.operator("helldiver2.collapse_section", text=f"{typeName}: {str(Type.TypeID)}", icon=fold_icon, emboss=False).type = str(Type.TypeID)
                 # Skip drawling entries if section hidden
                 if not show: continue
-                
+
                 row.operator("helldiver2.select_type", icon='RESTRICT_SELECT_OFF', text="").object_typeid = str(Type.TypeID)
                 # Draw Add Material Button
                 if typeName == "material": row.operator("helldiver2.material_add", icon='FILE_NEW', text="")
@@ -7685,7 +7980,7 @@ class WM_MT_button_context(Menu):
                 for selected_entry in Global_TocManager.SelectedEntries
             )
         )
-        
+
         RemoveFromPatchName = "Remove From Patch" if SingleEntry else f"Remove {NumSelected} From Patch"
         AddToPatchName = "Add To Patch" if SingleEntry else f"Add {NumSelected} To Patch"
         ImportMeshName = "Import Mesh" if SingleEntry else f"Import {NumSelected} Meshes"
@@ -7697,7 +7992,7 @@ class WM_MT_button_context(Menu):
         SaveMaterialName = "Save Material" if SingleEntry else f"Save {NumSelected} Materials"
         UndoName = "Undo Modifications" if SingleEntry else f"Undo {NumSelected} Modifications"
         CopyName = "Copy Entry" if SingleEntry else f"Copy {NumSelected} Entries"
-        
+
         # Draw seperator
         row.separator()
         row.label(text="---------- HellDivers2 ----------")
@@ -7717,7 +8012,7 @@ class WM_MT_button_context(Menu):
             props = row.operator("helldiver2.archive_duplicate_entries", icon='DUPLICATE', text="Duplicate Entries")
             props.object_id     = str(Entry.FileID)
             props.object_typeid = str(Entry.TypeID)
-        
+
         if Global_TocManager.IsInPatch(Entry):
             props = row.operator("helldiver2.archive_removefrompatch", icon='X', text=RemoveFromPatchName)
             props.object_id     = FileIDStr
@@ -7789,7 +8084,7 @@ class WM_MT_button_context(Menu):
             props = row.operator("helldiver2.archive_setfriendlyname", icon='WORDWRAP_ON', text="Set Friendly Name")
             props.object_id = str(Entry.FileID)
             props.object_typeid = str(Entry.TypeID)
-    
+
     def draw(self, context):
         value = getattr(context, "button_operator", None)
         if type(value).__name__ == "HELLDIVER2_OT_archive_entry":
@@ -7854,6 +8149,7 @@ classes = (
     IndependentPackageSaveOperator,
     IndependentMaterialPackSaveOperator,
     IndependentArmorCleanupOperator,
+    LegacyArmorCleanupOperator,
     SelectAllOfTypeOperator,
     RenamePatchEntryOperator,
     DuplicateEntryOperator,
