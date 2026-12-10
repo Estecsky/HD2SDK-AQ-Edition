@@ -1,25 +1,17 @@
 """Handle legacy local translations only if the independent bind matrices agree."""
 import struct as s
-import zlib
-from collections import defaultdict
 import numpy as np
 from .ias_retarget import matrix,compile_rigs,hash32
 from .pose_rest import read_rest
 
-def canonical_joints(archive, member, sources):
+def canonical_joints(rig_files, member):
     if not member.endswith('.consumers.rigbin'):
         return {}
     path = member.removesuffix('.consumers.rigbin') + '.canonical.rigbin'
-    if path not in archive.namelist():
+    canonical = rig_files.get(path)
+    if canonical is None or len(canonical.profiles) != 1 or canonical.source_bytes != rig_files[member].source_bytes:
         return {}
-    data = archive.read(path)
-    magic, version, pos, ns, count, crc, _ = s.unpack_from('<8s6I', data)
-    if (magic != b'HD2IRG1\0' or version != 1 or count != 1 or
-            data[pos:pos+120*ns] != sources or zlib.crc32(data[pos:]) != crc):
-        return {}
-    pos += 120*ns
-    _, n, *_ = s.unpack_from('<QIIiII', data, pos)
-    rows = list(s.iter_unpack('<64siiIIf12f', data[pos+28:pos+28+n*132]))
+    _, _, rows = canonical.profiles[0]
     result = {r[0]: (r, rows[r[1]][0]) for r in rows if r[1] >= 0 and r[4] == 1057}
     return result
 
@@ -76,16 +68,11 @@ def restore_shared_parents(rows, template, unit, tf, nn):
     return expanded
 
 
-def repair_units(archive,members,ids,active,records,unit_type,shared_rows=None):
+def repair_units(rig_files,members,ids,active,records,unit_type,shared_rows=None):
     edits=0
     for member in members:
-        b=archive.read(member);magic,version,pos,ns,n,crc,_=s.unpack_from('<8s6I',b)
-        assert magic==b'HD2IRG1\0' and version==1 and zlib.crc32(b[pos:])==crc
-        template=canonical_joints(archive,member,b[pos:pos+120*ns]) if shared_rows is not None else {}
-        pos+=120*ns
-        for _ in range(n):
-            uid,num,tail,*_=s.unpack_from('<QIIiII',b,pos);pos+=28
-            rows=list(s.iter_unpack('<64siiIIf12f',b[pos:pos+num*132]));pos+=num*132+tail
+        template = canonical_joints(rig_files, member) if shared_rows is not None else {}
+        for uid, _, rows in rig_files[member].profiles:
             target=ids.get(f'{uid:016x}')
             if target not in active:continue
             k=unit_type,int(target,16)

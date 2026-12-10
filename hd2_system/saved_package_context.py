@@ -94,6 +94,36 @@ def _validate_morph_recipe(recipe):
                 raise ContextError('形态键重建记录的网格索引或映射摘要无效')
 
 
+def model_locators(raw, identities):
+    """Consult only requested identities, and only the fields used for locating a model."""
+    if not raw:
+        return ()
+    data = _decode(raw)
+    if not isinstance(data, dict) or data.get('schema') != SCHEMA or not isinstance(data.get('records'), dict):
+        raise ContextError('已保存封包记录版本或结构无效')
+    matches = []
+    for key, record in data['records'].items():
+        if tuple(key.split('|')[:2]) not in identities:
+            continue
+        plan = record.get('plan') if isinstance(record, dict) else None
+        if not isinstance(plan, dict) or key != identity(plan.get('project_id'), plan.get('archive_name'),
+                                                        record.get('patch_name'), plan.get('content_domain')):
+            raise ContextError('已保存封包记录的身份键不一致')
+        locator = record.get('export_patch')
+        if locator is not None:
+            _validate_locator(locator)
+            matches.append(record)
+    return matches
+
+
+def _validate_locator(locator):
+    if (not isinstance(locator, dict) or not isinstance(locator.get('path'), str)
+            or not locator['path'] or not isinstance(locator.get('member', ''), str)
+            or not isinstance(locator.get('units_sha256'), str)
+            or not re.fullmatch(r'[0-9a-f]{64}', locator['units_sha256'])):
+        raise ContextError('已导出 Patch 的路径或校验记录损坏')
+
+
 def load(raw):
     if not raw:
         return {}
@@ -120,10 +150,7 @@ def load(raw):
                 raise ContextError('已保存封包记录的文件路径无效')
         locator = record.get('export_patch')
         if locator is not None:
-            if (not isinstance(locator, dict) or not isinstance(locator.get('path'), str)
-                    or not locator['path'] or not isinstance(locator.get('member', ''), str)
-                    or not re.fullmatch(r'[0-9a-f]{64}', str(locator.get('units_sha256', '')))):
-                raise ContextError('已导出 Patch 的路径或校验记录损坏')
+            _validate_locator(locator)
         ids = record.get('archive_unit_ids')
         if ids is not None and (not isinstance(ids, list) or not ids
                 or any(not isinstance(value, str) or not value.isdecimal() for value in ids)):

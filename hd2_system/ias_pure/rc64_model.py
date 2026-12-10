@@ -96,11 +96,11 @@ def build_hosts(namespace, model, routes, archives, catalog, read_stock, read_pr
 
 
 def render_owner(*, entry, author, version, model, routes, operations, profiles,
-                 native_menu, gait=None, native_grips=None, author_grips=None, avatar_id=None,
+                 native_menu, gait=None, author_grips=None,
                  pose_rest=None, unit_pose=None, fp_masks=None):
     """Render the model's versioned descriptor. The solver owns the executable driver."""
-    if not re.fullmatch(r'mods/(?:[a-z0-9_-]+/)+[a-z0-9_-]+',entry) or (avatar_id is not None and not ID.fullmatch(avatar_id)):
-        raise ValueError('invalid addon path or avatar ID')
+    if not re.fullmatch(r'mods/(?:[a-z0-9_-]+/)+[a-z0-9_-]+',entry):
+        raise ValueError('invalid addon path')
     if not STABLE.fullmatch(model['id']) or model['id'] in ('auto','stock'):
         raise ValueError('model.id must be a distinct, persistable registry key')
     variants = target_sets(model,routes)
@@ -113,11 +113,9 @@ def render_owner(*, entry, author, version, model, routes, operations, profiles,
                       model=model, routes=routes, operations=operations, profiles=profiles,
                       nativeMenu=native_menu, GAIT_RIG=gait or {}, authorGrips=author_grips or {})
     if pose_rest is None:
-        descriptor['nativeGrips'] = native_grips or {}
+        descriptor['nativeGrips'] = {}
     else:
         descriptor.update(poseRest=pose_rest, unitPose=unit_pose or {}, fpMasks=fp_masks or {})
     descriptor.update(author=author, version=version)
-    if avatar_id is not None:
-        descriptor['avatarId'] = avatar_id
     fields = {'entry': entry, 'descriptor': literal(descriptor)}
     return TOKEN.sub(lambda token: fields[token[1]], TEMPLATE.read_text('utf8'))

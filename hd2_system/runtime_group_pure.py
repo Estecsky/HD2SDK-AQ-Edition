@@ -6,12 +6,15 @@ import re
 from zipfile import ZipFile
 
 from . import mod_icon
-from .runtime_group import LEAF, LIMIT, collect_group
+from .runtime_group import LEAF, LIMIT, collect_group, is_documentation
 
 
 class CompanionReader:
-    def __init__(self, files):
-        self._files = files
+    def __init__(self, files, *, verified_manifest=None):
+        self._files = dict(files)
+        self.verified_hashes = {row['path']: row['sha256'].lower()
+                                for member in (verified_manifest or {}).get('members', ())
+                                for row in member['files']}
 
     def read(self, name):
         return self._files[name]
@@ -63,7 +66,7 @@ def existing_group(source, name_override=None, icon_path=None):
             members.append((source, dict(project=project, archive=arc, files=payload)))
         extras = set(archive.namelist()) - files.keys() - {'mod_group.json'}
         icons = extras.intersection(mod_icon.MEMBER_NAMES)
-        if len(icons) > 1 or extras - icons - {'mod_info.json'}:
+        if len(icons) > 1 or any(not is_documentation(n) for n in extras - icons - {'mod_info.json'}):
             raise ValueError('配套组含归属不明的文件或多个图标')
         icon = mod_icon.read(icon_path)
         if icons and icon is None:
@@ -79,7 +82,7 @@ def existing_group(source, name_override=None, icon_path=None):
 
 def write_pure_group(inputs, target, *, identity, name, overwrite=False, icon_path=None, locators=(), game_data=None,
                      existing_name=None):
-    from .pure_patch_converter import paired_output, compile_paired
+    from .pure_patch_converter import paired_output
     from .runtime_group_models import open_selected_models
 
     target = Path(target).absolute()
@@ -90,7 +93,6 @@ def write_pure_group(inputs, target, *, identity, name, overwrite=False, icon_pa
         existing = existing_group(paths[0], existing_name, icon_path) if len(paths) == 1 else None
         manifest, files, members = existing or collect_group(paths, identity=identity, name=name, icon_path=icon_path)
         with open_selected_models(members, locators=locators, grouped=bool(existing), destination=target) as model:
-            if target.resolve() in model.sources:
-                raise ValueError('输出路径不能覆盖配套对应的模型或材质源文件')
-            compile_paired(model, CompanionReader(files), paths[0], result, game_data=game_data)
+            from .ias_pure.solver_export import export_paired
+            export_paired(model, CompanionReader(files, verified_manifest=manifest), paths[0], result, game_data=game_data)
     return manifest

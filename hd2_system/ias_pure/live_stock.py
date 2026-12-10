@@ -30,28 +30,38 @@ class _GameData:
         self.handles = {}
         self.chunks = {}
         self.packages = {}
+        self.pending_segments = {}
+        self.cached_packages = {}
         self.slim = None
         index = root / 'bundles.nxa'
         if index.is_file():
             from ...utils import slim
             self.slim = slim
             if slim.package_contents and Path(slim.game_data_folder).resolve() == root:
-                for name in wanted:
-                    package = slim.package_contents.get(name)
-                    if package:
-                        self._register(name, package.size,
-                                       [(e.original_archive_offset, e.start_offset, e.bundle_index) for e in package.entries])
+                self.cached_packages = {name: slim.package_contents[name] for name in wanted
+                                        if name in slim.package_contents}
             else:
-                # Read the 6 MiB bundle directory, retaining only the requested
-                # packages' segment maps. Other SDK sessions keep their own globals.
+                # Retain packed segment descriptors only. Peer maps are expanded on first use.
                 data = slim.decompress_dsar(str(index))
                 count, = struct.unpack_from('<I', data, 16)
                 for i in range(24, 24 + 24 * count, 24):
                     size, at, segments, offset = struct.unpack_from('<QIII', data, i)
                     name = data[at:data.index(b'\0', at)].decode()
                     if name in wanted:
-                        rows = [struct.unpack_from('<QI3xB', data, offset + n * 16) for n in range(segments)]
-                        self._register(name, size, rows)
+                        self.pending_segments[name] = size, segments, data[offset:offset + segments * 16]
+
+    def _open_segments(self, name):
+        cached = self.cached_packages.pop(name, None)
+        if cached is not None:
+            self._register(name, cached.size,
+                           [(e.original_archive_offset, e.start_offset, e.bundle_index) for e in cached.entries])
+        elif name in self.pending_segments:
+            size, count, packed = self.pending_segments.pop(name)
+            if len(packed) != 16 * count:
+                raise ValueError(f'游戏原始分段索引截断：{name}')
+            self._register(name, size, list(struct.iter_unpack('<QI3xB', packed)))
+        else:
+            raise FileNotFoundError(f'游戏目录缺少原始归档：{name}')
 
     def _register(self, name, size, rows):
         rows.sort()
@@ -112,7 +122,7 @@ class _GameData:
         if path.is_file():
             return self._physical(path, offset, size)
         if name not in self.packages:
-            raise FileNotFoundError(f'游戏目录缺少原始归档：{name}')
+            self._open_segments(name)
         starts, rows = self.packages[name]
         if not rows or offset < starts[0] or offset + size > starts[-1]:
             raise ValueError(f'游戏原始归档资源范围无效：{name} @ {offset} + {size}')
@@ -183,39 +193,13 @@ class _Stock:
         self.game = _GameData(root, files | {ARCHIVE_NAME}, stack)
         self.index = {}
         self.locations = {}
-        self.bone_refs = []
-        for arc, keys in sorted(owners.items()):
-            units = {}
-            try:
-                rows = self.game.entries(arc)
-            except FileNotFoundError:
-                if arc in arcs:
-                    raise
-                continue
-            indexed_units = version_index[arc]['units'] if version_index is not None else None
-            if indexed_units is not None:
-                keys = keys.intersection(indexed_units)
-                self.required_units[arc].intersection_update(indexed_units)
-            for row in rows:
-                uid, kind = row[:2]
-                key = f'{uid:016x}'
-                ref = f'{arc}/{key}'
-                if kind == UNIT_TYPE and key in keys:
-                    if row[8]:
-                        if arc in arcs:
-                            raise ValueError(f'不支持流式原版网格：{arc}/{key}')
-                        continue
-                    if indexed_units is not None:
-                        self.expected[ref], self.expected[ref + '.gpu'] = indexed_units[key]
-                    units[key] = [ref, ref + '.gpu']
-                    self.locations[ref] = (arc, row[2], row[7])
-                    self.locations[ref + '.gpu'] = (arc + '.gpu_resources', row[4], row[9])
-                elif kind == BONES:
-                    self.bone_refs.append((arc, row[2], row[7]))
-            missing = self.required_units.get(arc, set()) - units.keys()
-            if missing:
-                raise ValueError(f'游戏原始装备归档 {arc} 缺少登记部件：{", ".join(sorted(missing))}')
-            self.index[arc] = {'units': units}
+        self.bone_refs = defaultdict(list)
+        self.bone_tables = {}
+        self.bone_strings = {}
+        self.owners = owners
+        self.version_index = version_index
+        for arc in sorted(arcs):
+            self._index_units(arc, required=True)
         for row in self.game.entries(ARCHIVE_NAME):
             arc = f'{row[0]:016x}'
             if row[1] == PACKAGE and arc in arcs:
@@ -229,16 +213,94 @@ class _Stock:
         self.read = lru_cache(maxsize=16)(self._read)
         stack.callback(self.read.cache_clear)
 
+    def _index_units(self, arc, *, required=False):
+        """Index selected equipment immediately; fetch peer TOCs only to verify shared hosts."""
+        if arc in self.index or arc not in self.owners:
+            return
+        keys = self.owners[arc]
+        indexed = self.version_index.get(arc, {}).get('units', {}) if self.version_index is not None else None
+        if indexed is not None:
+            keys = keys.intersection(indexed)
+            self.required_units[arc].intersection_update(indexed)
+        units = {}
+        for row in self.game.entries(arc):
+            uid, kind = row[:2]
+            key = f'{uid:016x}'
+            ref = f'{arc}/{key}'
+            if kind == UNIT_TYPE and key in keys:
+                if row[8]:
+                    if required:
+                        raise ValueError(f'不支持流式原版网格：{ref}')
+                    continue
+                if indexed is not None:
+                    self.expected[ref], self.expected[ref + '.gpu'] = indexed[key]
+                units[key] = [ref, ref + '.gpu']
+                self.locations[ref] = (arc, row[2], row[7])
+                self.locations[ref + '.gpu'] = (arc + '.gpu_resources', row[4], row[9])
+            elif kind == BONES and required:
+                self.bone_refs[arc].append((arc, row[2], row[7]))
+        missing = self.required_units.get(arc, set()) - units.keys()
+        if missing:
+            raise ValueError(f'游戏原始装备归档 {arc} 缺少登记部件：{", ".join(sorted(missing))}')
+        self.index[arc] = {'units': units}
+
+    def preview_units(self, arc):
+        self._index_units(arc)
+        return self.index.get(arc, {}).get('units', {})
+
+    def complete_bone_names(self, known, hashes, archives):
+        """Resolve only missing Unit hashes in bone tables belonging to its selected archives."""
+        missing = set(hashes).difference(known)
+        for arc in sorted(archives):
+            for location in self.bone_refs[arc]:
+                if not missing:
+                    return
+                if location not in self.bone_tables:
+                    try:
+                        self.bone_tables[location] = self._bone_table(location)
+                    except (OSError, ValueError, struct.error):
+                        # Optional stock labels never replace the Unit's actual hashes and slots.
+                        self.bone_tables[location] = ({}, 0)
+                table, names_at = self.bone_tables[location]
+                matched = missing.intersection(table)
+                if not matched:
+                    continue
+                if location not in self.bone_strings:
+                    arc, offset, size = location
+                    try:
+                        blob = self.game.read(arc, offset + names_at, size - names_at)
+                        self.bone_strings[location] = blob.split(b'\0')
+                    except (OSError, ValueError, struct.error):
+                        self.bone_strings[location] = ()
+                names = self.bone_strings[location]
+                for value in matched:
+                    slot = table[value]
+                    if slot >= len(names):
+                        continue
+                    raw = names[slot]
+                    if murmur32_hash(raw) == value:
+                        try:
+                            known[value] = raw.decode('utf8')
+                        except UnicodeDecodeError:
+                            continue
+                        missing.remove(value)
+
+    def _bone_table(self, location):
+        arc, offset, size = location
+        if size < 8:
+            return {}, size
+        count, lod = struct.unpack('<II', self.game.read(arc, offset, 8))
+        names_at = 8 + 8 * lod + 4 * count
+        if names_at > size:
+            return {}, size
+        raw = self.game.read(arc, offset + 8 + 4 * lod, 4 * count)
+        hashes = struct.unpack(f'<{count}I', raw)
+        return {value: slot for slot, value in enumerate(hashes)}, names_at
+
     def _read(self, name):
         if name == 'bones.json':
             path = Path(__file__).resolve().parents[2] / 'hashlists' / 'bonehash.txt'
             names = dict(line.split()[:2] for line in path.read_text(encoding='utf8').splitlines() if line.strip())
-            for location in self.bone_refs:
-                data = self.game.read(*location)
-                count, lod = struct.unpack_from('<II', data)
-                for raw in data[8 + 8 * lod + 4 * count:].split(b'\0'):
-                    if raw:
-                        names[str(murmur32_hash(raw))] = raw.decode()
             return json.dumps(names).encode()
         data = self.game.read(*self.locations[name])
         if name in self.expected and hashlib.sha256(data).hexdigest() != self.expected[name]:

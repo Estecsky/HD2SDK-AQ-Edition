@@ -29,11 +29,6 @@ def paired_output(target, overwrite):
             os.link(result, target)
 
 
-def compile_paired(model, side, side_path, target, *, game_data):
-    from .ias_pure.solver_export import export_paired
-    export_paired(model, side, side_path, target, game_data=game_data)
-
-
 def convert(model_zip, group_zip, destination, *, game_data=None):
     """Compile only the explicitly supplied model ZIP and disk companion group."""
     from .runtime_group_models import open_selected_models
@@ -48,15 +43,15 @@ def convert(model_zip, group_zip, destination, *, game_data=None):
         existing = existing_group(group)
         if existing is None:
             raise ValueError('IAS 压缩包根目录缺少 mod_group.json。请选择成品 .hd2irpack.zip。')
-        _, files, members = existing
+        manifest, files, members = existing
         with open_selected_models(members, grouped=True, model_zip=model_path) as model:
-            compile_paired(model, CompanionReader(files), group, result, game_data=game_data)
+            from .ias_pure.solver_export import export_paired
+            export_paired(model, CompanionReader(files, verified_manifest=manifest), group, result, game_data=game_data)
     return target
 
 
 def convert_ordinary(source, destination, *, game_data, overwrite=False):
     """Convert a single ordinary armor replacement into a verified F4 Patch ZIP."""
-    import os
     import struct
     from numpy.linalg import LinAlgError
     from .ias_pure.ordinary import build_model

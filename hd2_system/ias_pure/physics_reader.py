@@ -20,7 +20,6 @@ class Gate(ValueError):
 FNV_OFFSET = 14695981039346656037
 FNV_PRIME = 1099511628211
 GAME_BONE_CAPACITY = 256
-PREVIEW_BONE_CAPACITY = 4096
 
 
 def fnv1a64(data: bytes, seed: int = FNV_OFFSET) -> int:
@@ -125,7 +124,7 @@ def _decode_name(blob: bytes, where: str, *, allow_empty: bool = False) -> str:
     return value
 
 
-def _unpack(blob: bytes | bytearray | memoryview, *, preview: bool = False) -> tuple:
+def _unpack(blob: bytes | bytearray | memoryview) -> tuple:
     if not isinstance(blob, (bytes, bytearray, memoryview)):
         raise Gate("HD2PHY1 输入必须是 bytes")
     data = bytes(blob)
@@ -145,8 +144,7 @@ def _unpack(blob: bytes | bytearray | memoryview, *, preview: bool = False) -> t
         raise Gate("HD2PHY1 包含未知 capability 位")
     if reserved:
         raise Gate("HD2PHY1 reserved 字段必须为零")
-    capacity = PREVIEW_BONE_CAPACITY if preview else GAME_BONE_CAPACITY
-    if not 1 <= palette_slots <= 4096 or not 1 <= bone_count <= min(palette_slots, capacity):
+    if not 1 <= palette_slots <= 4096 or not 1 <= bone_count <= min(palette_slots, GAME_BONE_CAPACITY):
         raise Gate("HD2PHY1 骨架数量越界")
     if not 1 <= chain_count <= 1024 or not 2 <= joint_count <= 8192:
         raise Gate("HD2PHY1 骨链或节点数量越界")
@@ -171,14 +169,10 @@ def _unpack(blob: bytes | bytearray | memoryview, *, preview: bool = False) -> t
     return data, header
 
 
-def parse(blob: bytes | bytearray | memoryview, *, preview: bool = False) -> dict[str, Any]:
-    """严格解析扩展 v1，返回 wire inspection view。
+def parse(blob: bytes | bytearray | memoryview) -> dict[str, Any]:
+    """校验并读取游戏转换使用的 HD2PHY1 数据。"""
 
-    Chain Link 作者名称不进入 wire，因此这里不会伪造 ``name``；解析结果用于检查，
-    不保证能不经 canonical authoring 层补全后直接回送 :func:`build`。
-    """
-
-    data, header = _unpack(blob, preview=preview)
+    data, header = _unpack(blob)
     (_, _, _, file_size, crc, unit_id, fingerprint, palette_slots, bone_count,
      chain_count, joint_count, collider_count, chain_link_count, link_collision_count,
      fixed_dt, capabilities, _reserved) = header

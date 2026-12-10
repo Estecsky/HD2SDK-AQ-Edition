@@ -19,11 +19,19 @@ def _hash(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def is_documentation(name):
+    return re.fullmatch(r'(?:readme|license|changelog|说明|使用说明)(?:[._ -][\w.-]+)?\.(?:txt|md)', name, re.I) is not None
+
+
 def read_member(path):
     path = Path(path)
-    if not path.is_file() or path.stat().st_size > LIMIT:
+    if not path.is_file():
         raise ValueError('配套 ZIP 缺失或超过 256 MiB')
-    original = path.read_bytes()
+    with path.open('rb') as source:
+        state = os.fstat(source.fileno())
+        if state.st_size > LIMIT:
+            raise ValueError('配套 ZIP 缺失或超过 256 MiB')
+        original = source.read(state.st_size)
     files, seen, icon = {}, set(), None
     with zipfile.ZipFile(io.BytesIO(original)) as archive:
         if not 1 <= len(archive.infolist()) <= 4096:
@@ -36,6 +44,8 @@ def read_member(path):
                     (entry.external_attr >> 16) & 0xf000 == 0xa000 or entry.external_attr & 0x400):
                 raise ValueError('配套 ZIP 超限、含重复路径或符号链接')
             seen.add(name.lower())
+            if is_documentation(name):
+                continue
             if name in mod_icon.MEMBER_NAMES:
                 if icon is not None:
                     raise ValueError('配套中包含多个 Mod 图标')
@@ -73,7 +83,9 @@ def read_member(path):
     project, archive = next(iter(identities))
     if not re.fullmatch('[0-9a-f]{32}', project):
         raise ValueError('配套项目身份无效')
-    if path.read_bytes() != original:
+    current = path.stat()
+    if (len(original) != state.st_size or not os.path.samestat(state, current)
+            or (state.st_size, state.st_mtime_ns) != (current.st_size, current.st_mtime_ns)):
         raise ValueError('读取期间配套 ZIP 已改变')
     return dict(project=project, archive=archive, files=files, icon=icon)
 

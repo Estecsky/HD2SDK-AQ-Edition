@@ -46,7 +46,7 @@ def group_members(members, stem):
     return tuple(members.get(member_key(stem+ext)) for ext in EXTS)
 
 
-def verify_group(z, stem, kinds=None, active_entry=None, script=None, members=None, *, ordinary_stream_compat=False):
+def verify_group(z, stem, kinds=None, *, members=None, ordinary_stream_compat=False, scripts=None):
     # testzip streams the CRC of every member separately. Only read the directory
     # here; a missing companion is valid iff no row needs bytes from it.
     names = group_members(member_index(z) if members is None else members, stem)
@@ -58,7 +58,8 @@ def verify_group(z, stem, kinds=None, active_entry=None, script=None, members=No
             raise ValueError(f'empty material patch {stem}')
         main.seek(start)
         data_start = start + count * ROW.size
-        active = None
+        expected = scripts or {}
+        entries = {}
         rows = (ROW.unpack(main.read(ROW.size)) for _ in range(count))
         if ordinary_stream_compat:
             # Verify stream slices in byte-for-byte copies under the same input rule.
@@ -70,20 +71,20 @@ def verify_group(z, stem, kinds=None, active_entry=None, script=None, members=No
                 raise ValueError(f'truncated resource in {stem}')
             if kinds is not None and row[1] not in kinds:
                 raise ValueError(f'unexpected resource type in {stem}')
-            if (row[1],row[0]) == active_entry:
-                if active is not None:
+            key = row[1], row[0]
+            if key in expected:
+                if key in entries:
                     raise ValueError(f'duplicate entry in {stem}')
-                active = row
-        if active_entry is not None:
-            if active is None or active[7] != len(script)+8:
+                entries[key] = row
+        if entries.keys() != expected.keys():
+            raise ValueError('输出归档缺少模型入口')
+        for key, row in sorted(entries.items(), key=lambda item: item[1][2]):
+            script = expected[key]
+            if row[7] != len(script)+8:
                 raise ValueError('输出归档缺少模型入口')
-            main.seek(active[2])
+            main.seek(row[2])
             if main.read(8) != struct.pack('<II', len(script), 2) or main.read(len(script)) != script:
                 raise ValueError('模型入口回读不一致')
-
-
-def verify_entry(z, stem, active_entry, script):
-    verify_group(z, stem, active_entry=active_entry, script=script)
 
 
 def pack_group(records):

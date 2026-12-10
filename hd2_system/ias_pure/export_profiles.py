@@ -3,7 +3,7 @@ import fnmatch
 import hashlib
 import json
 from .model_profile import compile_profile, pose_rules, PREFIX
-from .profile_common import asrig, parse_phys, literal
+from .profile_common import parse_phys, literal
 
 def members(archive,pattern):
     hits=[name for name in archive.namelist() if fnmatch.fnmatchcase(name,pattern)]
@@ -79,14 +79,7 @@ def packed_definition(definition):
     return dict(definition, guards=guards, chains=chains)
 
 
-def compile_models(archive,bindings,open_unit):
-    rigs={}
-    for name in archive.namelist():
-        if name.endswith('.rigbin') and 'requires' not in name:
-            for uid,rows in asrig(archive.read(name)).items():
-                if uid in rigs and rigs[uid]!=rows:
-                    raise ValueError(f'{name}: conflicting rig tables for {uid:016x}')
-                rigs[uid]=rows
+def compile_models(archive, bindings, open_unit, rigs):
     modules={}
     definitions={}
     groups={}

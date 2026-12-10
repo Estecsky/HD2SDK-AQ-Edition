@@ -4,7 +4,7 @@ bl_info = {
     "category": "Import-Export",
     "author": "kboykboy2, AQ_Echoo",
     "warning": "此为修改版",
-    "version": (2, 7, 0),
+    "version": (2, 7, 1),
     "doc_url": "https://github.com/Estecsky/HD2SDK-AQ-Edition"
 }
 
@@ -3228,12 +3228,12 @@ def _report_independent_external_materials(operator, plan):
     if plan and plan.get("external_material_ids"):
         ids = plan["external_material_ids"]
         summary = "、".join(ids[:4]) + ("…" if len(ids) > 4 else "")
-        operator.report({'WARNING'},
+        operator.report({'INFO'},
             f"模型已保存；{len(ids)} 个外部材质引用保留原 ID（{summary}），请配套原材质包")
     elif plan and plan.get("unlinked_authoring_resources"):
-        operator.report({'WARNING'}, "模型已保存；原资源仍保留在制作 Patch，请另行配套材质包")
+        operator.report({'INFO'}, "模型已保存；原资源仍保留在制作 Patch，请另行配套材质包")
     elif plan and plan.get("authoring_material_resources"):
-        operator.report({'WARNING'}, "模型已保存；制作 Patch 中的材质修改仍保留，请按需另行更新配套材质")
+        operator.report({'INFO'}, "模型已保存；制作 Patch 中的材质修改仍保留，请按需另行更新配套材质")
 
 
 def _independent_unlinked_authoring_resources(context):

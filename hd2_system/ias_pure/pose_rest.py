@@ -1,9 +1,8 @@
 """Derive the body reference frames from the selected authored rig, in IAS model space."""
-import struct,zlib
 import numpy as np
 from .profile_common import quaternion
 
-def read_rest(archive,members,allowed=None,shared_rows=None):
+def read_rest(rig_files,members,allowed=None,shared_rows=None):
     import re
     def matrix(row):
         m=np.eye(4);m[:3]=np.asarray(row).reshape(3,4);return m
@@ -12,16 +11,10 @@ def read_rest(archive,members,allowed=None,shared_rows=None):
     refs={};female=False;foot_axes={}
     def accept(key):return key in ('chest','hips','spine','spine1','spine2') or bool(re.fullmatch(r'[lr]_(thigh|knee|foot|toe|ball|clavicle|shoulder|elbow|hand|hand_twist|shoulder_twist|(?:thumb|index|middle|ring|pinky)_finger[123])',key))
     for member in members:
-        b=archive.read(member);magic,_,off,count,profiles,crc,_=struct.unpack_from('<8s6I',b)
-        if magic!=b'HD2IRG1\0' or zlib.crc32(b[off:])!=crc:raise ValueError(member)
-        source=[];names=[]
-        for i in range(count):
-            row=struct.unpack_from('<64siI12f',b,off);off+=120
-            names.append(name(row[0]));source.append((source[row[1]] if row[1]>=0 else np.eye(4))@matrix(row[3:]))
-        sg=dict(zip(names,source))
-        for i in range(profiles):
-            uid,n,tail,_,_,flags=struct.unpack_from('<QIIiII',b,off);off+=28
-            rows=list(struct.iter_unpack('<64siiIIf12f',b[off:off+132*n]));off+=132*n+tail
+        rig = rig_files[member]
+        source = rig.source_frames
+        sg = {name(row[0]): frame for row, frame in zip(rig.sources, source)}
+        for uid, flags, rows in rig.profiles:
             if allowed is not None and f'{uid:016x}' not in allowed:continue
             if shared_rows:rows=shared_rows.get((member,uid),rows)
             target=[];used={}

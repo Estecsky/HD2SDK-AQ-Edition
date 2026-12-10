@@ -8,7 +8,7 @@ from collections import defaultdict
 from .cover import cover
 from .patch_layout import MaterialPatches, read_group
 from .export_appearance import PACKAGE
-from .profile_common import asrig, hash32, hash64, parse_phys, UNIT, LUA, STEM
+from .profile_common import parse_rig, hash32, hash64, parse_phys, UNIT, LUA, STEM
 from .export_profiles import compile_models, minimum_runtime
 from .ias_appearance import manifest, appearance, domain_name, fid
 from .model_profile import PREFIX, pose_rules
@@ -36,12 +36,20 @@ def load_side(side):
         raise ValueError('IAS 包包含重名成员。')
     meta = json.loads(side.read('mod_group.json'))
     owned = defaultdict(set)
+    verified = getattr(side, 'verified_hashes', {})
+    rig_files = {}
     for member in meta['members']:
         arc = hx(int(member['archive'],16))
         for item in member['files']:
             name = item['path']
-            if hashlib.sha256(side.read(name)).hexdigest() != item['sha256'].lower():
-                raise ValueError('IAS 成员校验失败：'+name)
+            digest = item['sha256'].lower()
+            data = None
+            if verified.get(name) != digest:
+                data = side.read(name)
+                if hashlib.sha256(data).hexdigest() != digest:
+                    raise ValueError('IAS 成员校验失败：'+name)
+            if name.endswith('.rigbin') and 'requires' not in name and name not in rig_files:
+                rig_files[name] = parse_rig(data if data is not None else side.read(name))
             owned[arc].add(name)
     if not owned:
         raise ValueError('配套组没有装备成员，请选择与模型匹配的配套。')
@@ -63,19 +71,25 @@ def load_side(side):
         raise ValueError('需要完整 rigbin 与 .isolation.ini，请使用匹配模型版本的合并 IAS 成品包。')
     covered = set()
     for n in sorted(full,key=lambda n:('.canonical.' in n,n)):
-        tables = asrig(side.read(n))
-        for uid, rows in tables.items():
+        tables = {}
+        for uid, _, raw_rows in rig_files[n].profiles:
+            rows = [(r[0].split(b'\0')[0].decode(), r[3], r[4]) for r in raw_rows]
+            tables[uid] = rows
             if rigs.setdefault(uid,rows) != rows:
                 raise ValueError('同一部件有两份不同的骨表：'+hx(uid))
         if '.canonical.' not in n or (set(tables)-covered and n.replace('.canonical.','.consumers.') not in full):
             members.append(n)
             covered.update(tables)
-    return meta,owned,equipment,rigs,members
+    return meta,owned,equipment,rigs,members,rig_files
 
-def make_bones(unit, known, rows, uid):
+def unit_hashes(unit):
     tf = struct.unpack_from('<I',unit,52)[0]
     count = struct.unpack_from('<I',unit,tf)[0]
-    hashes = struct.unpack_from(f'<{count}I',unit,tf+16+132*count)
+    return struct.unpack_from(f'<{count}I',unit,tf+16+132*count)
+
+def make_bones(unit, known, rows, uid, *, hashes=None):
+    hashes = unit_hashes(unit) if hashes is None else hashes
+    count = len(hashes)
     for name,slot,_ in rows:
         if not 0 <= slot < count or hashes[slot] != hash32(name.encode()):
             raise ValueError(f'模型和 IAS 骨架不匹配：{hx(uid)} / {name} / 槽位 {slot}')
@@ -123,7 +137,7 @@ class PairedResources:
 
 def collect_resources(model, side, stock, index, loaded, entry):
     """Resolve authored resources and compile the loadable equipment packages in memory."""
-    _, owned, equipment, rigs, _ = loaded
+    _, owned, equipment, rigs, _, _ = loaded
     known = {int(k):v for k,v in json.loads(stock.read('bones.json')).items()}
     for rows in rigs.values():
         for bone,_,_ in rows:
@@ -135,7 +149,7 @@ def collect_resources(model, side, stock, index, loaded, entry):
         raise ValueError('模型包与 IAS 目标装备不匹配，缺少归档：'+', '.join(sorted(missing)))
     if arcs-set(index):
         raise ValueError('游戏原始装备归档缺少目标：'+', '.join(sorted(arcs-set(index))))
-    message('正在读取模型网格、材质和贴图…')
+    message('正在读取所选模型 Patch…')
     records = {}
     packages = defaultdict(list)
     ids,static,bindings = {},[],{}
@@ -163,7 +177,9 @@ def collect_resources(model, side, stock, index, loaded, entry):
                 rows = rigs.get(uid,[])
                 if not rows and has_art(parts[0]):
                     raise ValueError('可见模型缺少匹配的完整 rigbin：'+hx(uid))
-                bone = make_bones(parts[0],known,rows,uid)
+                hashes = unit_hashes(parts[0])
+                stock.complete_bone_names(known, hashes, [arc])
+                bone = make_bones(parts[0], known, rows, uid, hashes=hashes)
                 local = bytearray(parts[0])
                 struct.pack_into('<Q',local,8,bid)
                 put(records,(BONES,bid),(bone,b'',b''))
@@ -180,7 +196,7 @@ def collect_resources(model, side, stock, index, loaded, entry):
                         deps[arc].add((LUA,hash64((PREFIX+hx(private)).encode())))
     plan = layers.plan(model, arcs)
     message('正在编译骨架、物理链和姿态规则…')
-    modules,defs = compile_models(side,bindings.values(),lambda item:records[UNIT,int(item['unit'],16)][0]) if bindings else ({},{})
+    modules,defs = compile_models(side, bindings.values(), lambda item: records[UNIT, int(item['unit'],16)][0], rigs) if bindings else ({},{})
     for path,source in modules.items():
         data = source.encode()
         put(records,(LUA,hash64(path.encode())),(struct.pack('<2I',len(data),2)+data,b'',b''))

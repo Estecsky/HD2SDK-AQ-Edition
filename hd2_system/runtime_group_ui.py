@@ -207,14 +207,13 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
                            icon_path=_absolute(settings.IndependentRuntimeGroupIcon))
             if pure:
                 raw = context.scene.get(saved_package_context.SCENE_PROPERTY, '')
-                locators = saved_package_context.load(raw).values()
                 scene_name = settings.IndependentRuntimeGroupName.strip()
                 suggested = scene_name or settings.IndependentProjectName.strip() or 'Mod 配套组'
                 override = self.group_name.strip() or scene_name
                 if self.browser_invoked and not scene_name and override == suggested:
                     override = ''
                 with _wait_cursor(context.window):
-                    manifest = write_pure_group(paths, target, locators=locators, game_data=_game_data(),
+                    manifest = write_pure_group(paths, target, locators=raw, game_data=_game_data(),
                                                 existing_name=override, **options)
             else:
                 manifest = write_group(paths, target, **options)

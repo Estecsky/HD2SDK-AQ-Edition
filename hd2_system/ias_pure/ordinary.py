@@ -8,14 +8,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 import numpy as np
 from .archive_metadata import conversion_stamp, member_zipinfo, patch_title
-from .export_appearance import EXTS, MATERIAL_TYPES, PACKAGE, verify_entry, verify_group
+from .export_appearance import EXTS, MATERIAL_TYPES, PACKAGE, member_index, verify_group
 from .patch_layout import MaterialPatches, member_path, pack_base, read_group
 from .profile_common import LUA, STEM, UNIT, hash64, quaternion
 from .rc64_model import render_owner
 from .lifecycle import descriptor, physical_contracts
 
 from .live_stock import load_catalog, open_stock
-from .prepare import put, hx, pairs, make_bones, message
+from .prepare import put, hx, pairs, make_bones, message, unit_hashes
 
 
 TEXTURE = hash64(b'texture')
@@ -204,14 +204,16 @@ def _write_model(archive, stock, output, records, units, packages, outfits, laye
     name = meta.get('Name') or basename
     author = meta.get('Author') or ''
     # The installed identity is the same for a loose directory and a ZIP of its contents.
-    digest = hashlib.sha256()
-    for table in (records, units, packages):
-        for key,parts in sorted(table.items()):
-            digest.update(str(key).encode('ascii'))
-            for part in parts:
-                digest.update(struct.pack('<Q',len(part)))
-                digest.update(part)
-    identity = meta.get('Guid') or digest.hexdigest()
+    identity = meta.get('Guid')
+    if not identity:
+        digest = hashlib.sha256()
+        for table in (records, units, packages):
+            for key, parts in sorted(table.items()):
+                digest.update(str(key).encode('ascii'))
+                for part in parts:
+                    digest.update(struct.pack('<Q', len(part)))
+                    digest.update(part)
+        identity = digest.hexdigest()
     guid = uuid.uuid5(uuid.NAMESPACE_URL,'hd2/ordinary/'+str(identity))
     namespace = 'mods/ias_port/ordinary_'+guid.hex
     private = {}
@@ -222,6 +224,7 @@ def _write_model(archive, stock, output, records, units, packages, outfits, laye
         alias = hash64((namespace+'/unit/'+key).encode())
         bid = hash64((namespace+'/bones/'+key).encode())
         main,stream,gpu = units[uid]
+        stock.complete_bone_names(known, unit_hashes(main), selected[key])
         local = bytearray(main)
         original_bones, = struct.unpack_from('<Q',local,8)
         if (BONES,original_bones) in supplied:
@@ -250,7 +253,9 @@ def _write_model(archive, stock, output, records, units, packages, outfits, laye
             raise ValueError(f'当前游戏装备索引缺少原始绑定部件：{arc}/{key}')
         resource = index[arc]['units'][key][0]
         if resource not in reference_cache:
-            reference_cache[resource] = stock_frames(stock.read(resource), known)
+            original = stock.read(resource)
+            stock.complete_bone_names(known, unit_hashes(original), [arc])
+            reference_cache[resource] = stock_frames(original, known)
         return reference_cache[resource]
 
     for label,parts in by_label.items():
@@ -313,11 +318,11 @@ def _write_model(archive, stock, output, records, units, packages, outfits, laye
         for ext,blob in zip(EXTS,pack_base(main_records)):
             z.writestr(member_zipinfo(member_path(plan,stem,ext),stamp,z),blob)
     with ZipFile(output) as z:
-        if len(z.infolist()) != len(z.NameToInfo) or z.testzip():
+        members = member_index(z)
+        if z.testzip():
             raise ValueError('成品 ZIP 校验失败。')
         for material_stem in material_stems:
-            verify_group(z,material_stem,kinds=MATERIAL_TYPES,ordinary_stream_compat=True)
-        for rid,script in scripts.items():
-            verify_entry(z,stem,rid,script)
+            verify_group(z,material_stem,kinds=MATERIAL_TYPES,members=members,ordinary_stream_compat=True)
+        verify_group(z, stem, members=members, scripts=scripts)
     message('普通替换 Mod 转换完成：'+str(output))
 

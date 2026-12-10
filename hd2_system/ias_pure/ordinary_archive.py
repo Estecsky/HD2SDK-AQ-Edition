@@ -37,6 +37,40 @@ def _scope(files, paths):
     return selected
 
 
+def _body_and_helmet(archive, root, selections):
+    """Combine only two disjoint options whose Units belong to known, opposite domains."""
+    from .live_stock import load_catalog
+
+    first, second = selections
+    if first & second:
+        return False
+    catalog = load_catalog()
+    stock = defaultdict(lambda: defaultdict(set))
+    for contract in catalog["stock_contracts"]:
+        for recipe in contract["recipes"]:
+            stock[contract["archive"]][recipe["domain"]].update(
+                int(part["resource"], 16) for part in recipe["parts"])
+    domains = set()
+    for option in (first, second):
+        matches = {"body", "helmet"}
+        has_units = False
+        for stem in option:
+            match = _PATCH.fullmatch(PurePosixPath(stem).name)
+            if match[2]:
+                continue
+            if match[1] not in stock:
+                return False
+            units = archive.unit_ids(root + stem)
+            if units:
+                has_units = True
+                domain_units = stock.get(match[1], {})
+                matches.intersection_update(domain for domain, known in domain_units.items() if units <= known)
+        if not has_units or len(matches) != 1:
+            return False
+        domains.update(matches)
+    return domains == {"body", "helmet"}
+
+
 def _select_files(archive, root, files, metadata):
     mounted = _scope(files, metadata.get("Include", ["."])) - _scope(files, metadata.get("Exclude", []))
     selections = set()
@@ -59,8 +93,8 @@ def _select_files(archive, root, files, metadata):
     options = metadata.get("Options", [])
     visit(options, files, set())
     if len(selections) > 1:
-        from .material_layers import is_model_material_pair
-        if not is_model_material_pair(archive, root, selections):
+        if (len(options) != 2 or any(opt.get("SubOptions") for opt in options)
+                or not _body_and_helmet(archive, root, selections)):
             raise ValueError("模型包有多个可单独启用的 Patch 选项，请选择所需选项的模型目录。")
     if not mounted or (options and not selections):
         raise ValueError("模型包选项没有包含可用的 Patch，请选择实际模型目录。")
@@ -73,12 +107,15 @@ class OrdinaryArchive:
         self._zip = archive
         self.names = {}
         self.metadata = {}
+        self.excluded_members = set()
         patches = {}
         manifests = []
         for name, entry in entries:
-            key = _key(name)
-            basename = PurePosixPath(key).name
+            basename = PurePosixPath(name.replace("\\", "/")).name.casefold()
             match = _PATCH.fullmatch(basename)
+            if match is None and basename != "manifest.json":
+                continue
+            key = _key(name)
             if key in self.names:
                 raise ValueError(f"模型包包含重名成员：{name}")
             self.names[key] = entry
@@ -106,8 +143,14 @@ class OrdinaryArchive:
                 value = self.metadata.get(field)
                 if value is not None and not isinstance(value, str):
                     raise ValueError(f"manifest.json 的 {field} 必须是文本。")
-            selected = _select_files(self, root, {key[len(root):] for key in mains}, self.metadata)
-            mains = {root + key for key in selected}
+            selected = _select_files(self, root, {key[len(root):] for key in patches
+                                                  if key.startswith(root)}, self.metadata)
+            selected = {root + key for key in selected}
+            mains.intersection_update(selected)
+            if not mains:
+                raise ValueError("模型包选项没有包含可用的 Patch 主文件。")
+            self.excluded_members = {key for key, match in patches.items() if match[2]
+                                     and key.removesuffix(match[2]) in mains and key not in selected}
         else:
             if len({PurePosixPath(key).name for key in mains}) != len(mains):
                 raise ValueError("不同目录含有同名 Patch，请分别选择模型目录。")
@@ -115,9 +158,19 @@ class OrdinaryArchive:
         self._groups = defaultdict(list)
         for key in sorted(mains):
             self._groups[patches[key][1]].append(key)
-        # HD2MM options select main Patch stems. Each uses its own optional siblings.
         self.names = {key: self.names[key] for key, match in patches.items()
-                      if key.removesuffix(match[2] or "") in mains}
+                      if key.removesuffix(match[2] or "") in mains and key not in self.excluded_members}
+
+    def unit_ids(self, key):
+        from .export_appearance import directory
+        from .profile_common import ROW, UNIT
+
+        entry = self.names[key]
+        size = entry.file_size if self._zip is not None else entry.stat().st_size
+        with (self._zip.open(entry) if self._zip is not None else entry.open("rb")) as main:
+            start, count = directory(main.read(72), size)
+            main.seek(start)
+            return {row[0] for row in ROW.iter_unpack(main.read(count * ROW.size)) if row[1] == UNIT}
 
     def groups(self):
         return self._groups

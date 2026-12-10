@@ -2,8 +2,7 @@
 
 所有方向都位于当前节点父骨的局部坐标系，且方向语义固定为
 ``parent -> current`` 的入段。四元数使用 ``(x, y, z, w)`` 顺序，采用右手系，
-主动旋转列向量；其前向轴固定为 ``+Y``。本模块不读取 Blender 预览对象，供
-serializer、未来 solver 和离线 fixture 共用。
+主动旋转列向量，其前向轴固定为 ``+Y``。
 """
 
 from __future__ import annotations
@@ -15,7 +14,6 @@ from collections.abc import Iterable
 
 EPSILON = 1.0e-6
 DEFAULT_FORWARD = (0.0, 1.0, 0.0)
-IDENTITY_QUATERNION = (0.0, 0.0, 0.0, 1.0)
 
 
 class ReferenceMode(IntEnum):
@@ -27,7 +25,6 @@ class ReferenceMode(IntEnum):
     EXPLICIT_FRAME = 3
 
 
-REFERENCE_MODE_NAMES = {mode.name: int(mode) for mode in ReferenceMode}
 REFERENCE_MODE_VALUES = {int(mode): mode.name for mode in ReferenceMode}
 
 
@@ -70,17 +67,6 @@ def normalize_quaternion(
     return normalized
 
 
-def quaternion_multiply(a: Iterable[float], b: Iterable[float]):
-    ax, ay, az, aw = normalize_quaternion(a, "四元数 a")
-    bx, by, bz, bw = normalize_quaternion(b, "四元数 b")
-    return (
-        aw * bx + ax * bw + ay * bz - az * by,
-        aw * by - ax * bz + ay * bw + az * bx,
-        aw * bz + ax * by - ay * bx + az * bw,
-        aw * bw - ax * bx - ay * by - az * bz,
-    )
-
-
 def quaternion_rotate(quaternion: Iterable[float], vector: Iterable[float]):
     """用右手系主动旋转把父骨局部向量变换到同一 frame 中。"""
 
@@ -94,16 +80,6 @@ def quaternion_rotate(quaternion: Iterable[float], vector: Iterable[float]):
         vx + w * tx + y * tz - z * ty,
         vy + w * ty + z * tx - x * tz,
         vz + w * tz + x * ty - y * tx,
-    )
-
-
-def frame_axes(quaternion: Iterable[float]):
-    """返回 frame 的 right(+X)、forward(+Y)、up(+Z) 三个单位轴。"""
-
-    quaternion = normalize_quaternion(quaternion)
-    return tuple(
-        normalize(quaternion_rotate(quaternion, axis), "frame 轴")
-        for axis in ((1.0, 0.0, 0.0), DEFAULT_FORWARD, (0.0, 0.0, 1.0))
     )
 
 
@@ -143,43 +119,14 @@ def resolve_reference_forward(
     return normalize(quaternion_rotate(explicit_frame, DEFAULT_FORWARD), "frame 前向轴")
 
 
-def validate_fields(
-    mode: int | str | ReferenceMode,
-    direction: Iterable[float],
-    frame: Iterable[float],
-    *,
-    where: str = "reference",
-) -> tuple[int, tuple[float, float, float], tuple[float, float, float, float]]:
-    """校验并规范化文件中的三个参考字段。"""
-
-    if isinstance(mode, str):
-        try:
-            mode_value = REFERENCE_MODE_NAMES[mode]
-        except KeyError as exc:
-            raise ReferenceError(f"{where}.mode：未知 reference_mode") from exc
-    else:
-        try:
-            mode_value = int(ReferenceMode(int(mode)))
-        except (TypeError, ValueError) as exc:
-            raise ReferenceError(f"{where}.mode：未知 reference_mode") from exc
-    normalized_direction = normalize(direction, f"{where}.direction")
-    normalized_frame = normalize_quaternion(frame, f"{where}.frame")
-    return mode_value, normalized_direction, normalized_frame
-
-
 __all__ = (
     "DEFAULT_FORWARD",
     "EPSILON",
-    "IDENTITY_QUATERNION",
-    "REFERENCE_MODE_NAMES",
     "REFERENCE_MODE_VALUES",
     "ReferenceError",
     "ReferenceMode",
-    "frame_axes",
     "normalize",
     "normalize_quaternion",
-    "quaternion_multiply",
     "quaternion_rotate",
     "resolve_reference_forward",
-    "validate_fields",
 )

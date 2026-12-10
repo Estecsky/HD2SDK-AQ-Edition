@@ -23,45 +23,51 @@ from .profile_common import LUA, UNIT, hash64
 from .rc64_model import build_hosts, render_owner, target_sets
 
 
-def _compile_skeleton(side, members, private, active, donor, static, records):
+def _compile_skeleton(rig_files, members, private, active, donor, static, records):
     if not members:
         raise ValueError('需要完整的作者 rigbin。')
     shared = {}
-    repair_units(side, members, private, active, records, UNIT, shared)
+    repair_units(rig_files, members, private, active, records, UNIT, shared)
     try:
-        rig = compile_rigs(side, members, private, active, donor, static, shared)
+        rig = compile_rigs(rig_files, members, private, active, donor, static, shared)
         sources = {key for key, target in private.items() if target in active}
-        rig['pose_rest'] = read_rest(side, members, sources, shared)
+        rig['pose_rest'] = read_rest(rig_files, members, sources, shared)
     except (AssertionError, ValueError):
         # Each fallback profile repeats the bind, slot and parent checks for that Unit.
-        rig = unit_rigs(side, members, private, active, donor, static, shared)
+        rig = unit_rigs(rig_files, members, private, active, donor, static, shared)
     return rig
 
 
-def _preview_hosts(namespace, model, routes, archives, catalog, index, read_stock, donor):
+def _preview_hosts(namespace, model, routes, archives, stock, donor):
     def original(arc, key):
         try:
-            main, gpu = index[arc]['units'][key]
+            main, gpu = stock.preview_units(arc)[key]
         except KeyError as error:
             raise ValueError(f'游戏原始归档 {arc} 缺少预览部件 {key}') from error
-        return read_stock(main), read_stock(gpu)
+        return stock.read(main), stock.read(gpu)
 
     def verify_shared(key, owners, arc):
         current = original(arc, key)
-        return all(key in index.get(other, {}).get('units', {}) and original(other, key) == current
-                   for other in owners - {arc})
+        for other in sorted(owners - {arc}):
+            try:
+                if original(other, key) != current:
+                    return False
+            except (FileNotFoundError, ValueError, struct.error):
+                # A missing or invalid peer cannot certify this shared host.
+                return False
+        return True
 
-    physical = dict(catalog, stock_contracts=list(physical_contracts(catalog)))
+    physical = dict(stock.catalog, stock_contracts=list(physical_contracts(stock.catalog)))
     try:
         return build_hosts(namespace, model, routes, archives, physical, original, donor)
     except (ValueError, AssertionError):
         return allocate(namespace, model, routes, archives, physical, original, donor, verify_shared)
 
 
-def compile_owner(side, members, private, static, records, selections, routes, domains, catalog, index,
-                  read_stock, *, name, model_id, entry, namespace, version, author, preview):
+def compile_owner(rig_files, members, private, static, records, selections, routes, domains, stock, *, name, model_id, entry, namespace, version, author, preview):
     """Compile a descriptor and native hosts against the same private Units used by the packages."""
     archives = {domain: arc for domain, (arc, _) in selections.items()}
+    catalog = stock.catalog
     contracts = {contract['archive']: contract for contract in catalog['stock_contracts']}
     equipment = {}
     for domain, (arc, key) in selections.items():
@@ -83,15 +89,15 @@ def compile_owner(side, members, private, static, records, selections, routes, d
 
     variants = target_sets(model, routes)
     active = set().union(*variants.values())
-    rig = _compile_skeleton(side, members, private, active, donor, static, records)
+    rig = _compile_skeleton(rig_files, members, private, active, donor, static, records)
     rest = rig.get('pose_rest')
     with weight_cache():
-        hosts, native = _preview_hosts(namespace, model, routes, archives, catalog, index, read_stock, donor)
+        hosts, native = _preview_hosts(namespace, model, routes, archives, stock, donor)
         fp_masks = masks(rig['profiles'], donor, records) if rest is not None else {}
     script = render_owner(entry=entry, author=author, version=version, model=model, routes=routes,
                           operations=rig['operations'], profiles=rig['profiles'], native_menu=native,
-                          gait=rig.get('gait'), native_grips=rig.get('native_grips'),
-                          author_grips=rig.get('author_grips'), pose_rest=rest, unit_pose=rig.get('unit_pose'),
+                          gait=rig.get('gait'), author_grips=rig.get('author_grips'),
+                          pose_rest=rest, unit_pose=rig.get('unit_pose'),
                           fp_masks=fp_masks).encode()
     script = descriptor(script, name, author, version)
     owner = (LUA, hash64(entry.encode()))
@@ -146,7 +152,7 @@ def _write_verified(target, model, assets, hosts, owner, script, ident, title, a
             corrupt = result.testzip()
             if corrupt is not None:
                 raise ValueError(f'成品 ZIP 成员 CRC 校验失败：{corrupt}')
-            verify_group(result, stem, active_entry=owner, script=script, members=members)
+            verify_group(result, stem, scripts={owner: script}, members=members)
             for path, kinds in checks.items():
                 verify_group(result, path, kinds=kinds, members=members)
         # Publish without overwriting a concurrent export after verification.
@@ -164,7 +170,7 @@ def export_paired(model, side, side_path, target, *, game_data=None):
     if target.exists():
         raise FileExistsError(target)
     loaded = load_side(side)
-    meta, _, equipment, _, members = loaded
+    meta, _, equipment, _, members, rig_files = loaded
     credits = read_credits(side, meta)
     author = ' / '.join(dict.fromkeys(row['name'] for row in credits))
     source_stem = Path(getattr(model, 'path', None) or side_path).stem
@@ -176,9 +182,8 @@ def export_paired(model, side, side_path, target, *, game_data=None):
     entry = 'mods/' + namespace
     with open_stock(game_data, equipment) as stock:
         assets = collect_resources(model, side, stock, stock.index, loaded, entry)
-        owner, script, hosts = compile_owner(side, members, assets.private, assets.static, assets.records,
-                                             equipment, assets.routes, assets.domains, stock.catalog, stock.index,
-                                             stock.read, name=name, model_id=model_id, entry=entry, namespace=namespace,
+        owner, script, hosts = compile_owner(rig_files, members, assets.private, assets.static, assets.records,
+                                             equipment, assets.routes, assets.domains, stock, name=name, model_id=model_id, entry=entry, namespace=namespace,
                                              version=assets.version, author=author, preview=assets.preview)
     put(assets.records, owner, (struct.pack('<II', len(script), 2) + script, b'', b''))
     _write_verified(target, model, assets, hosts, owner, script, ident, patch_title(name, source_stem), author, credits)

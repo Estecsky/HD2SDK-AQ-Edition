@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 import struct
 
 from .archive_metadata import GROUP, conversion_stamp, member_zipinfo
-from .material_layers import MATERIAL, TEXTURE
+from ..material_packaging import MATERIAL_TYPE as MATERIAL, TEXTURE_TYPE as TEXTURE
 from .profile_common import ROW, STEM, UNIT, hash64
 
 BONES = hash64(b'bones')
@@ -60,6 +60,10 @@ def read_group(model, stem, *, ordinary_stream_compat=False):
             or Counter(counts) != Counter(row[1] for row in rows)):
         raise ValueError(f'Patch 资源目录不完整或类型计数不符：{model.source_path(stem)}')
     if ordinary_stream_compat:
+        excluded = getattr(model, 'excluded_members', ())
+        for ext, size_index in (('.stream', 8), ('.gpu_resources', 9)):
+            if stem + ext in excluded and any(row[size_index] for row in rows):
+                raise ValueError(f'清单未选中模型需要的附属文件：{model.source_path(stem)}{ext}')
         stream_size = len(records.blocks[1])
         rows, clipped = ordinary_stream_rows(rows, stream_size)
         if clipped:
@@ -122,7 +126,7 @@ class _Source:
     path: str                  # original spelling, for diagnostics
     archive: str
     slot: int
-    model_keys: set            # snapshot before armor_groups removes Unit rows
+    model_keys: set            # model resources present in this authored Patch
     materials: dict
     members: dict              # extension -> literal flattened output path
     blocks: tuple | None       # keep full bytes only for immutable copies
