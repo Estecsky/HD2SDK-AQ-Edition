@@ -1,7 +1,8 @@
 """Handle legacy local translations only if the independent bind matrices agree."""
 import struct as s
 import numpy as np
-from .ias_retarget import matrix,compile_rigs,hash32
+from ...stingray.hash import compute_bone_name_hash
+from .ias_retarget import compile_rigs, matrix, textname
 from .pose_rest import read_rest
 
 def canonical_joints(rig_files, member):
@@ -46,7 +47,7 @@ def restore_shared_parents(rows, template, unit, tf, nn):
         if not (actual < nn and parent(actual) == rows[p][3] and ancestor == rows[p][0]):
             continue
         native_id, = s.unpack_from('<I', unit, parents+4*nn+4*actual)
-        if native_id != hash32(missing.rstrip(b'\0')):
+        if native_id != compute_bone_name_hash(textname(missing)):
             continue
         a, b = matrix(middle[6:]), matrix(child[6:])
         if matches(actual,a) and matches(node,b) and np.allclose(a@b, matrix(row[6:]), atol=3e-5, rtol=1e-7):
@@ -88,18 +89,19 @@ def repair_units(rig_files,members,ids,active,records,unit_type,shared_rows=None
             for r in rows:
                 loc=matrix(r[6:]);p,si,slot,flags=r[1:5]
                 glob.append((glob[p] if p>=0 else np.eye(4))@loc)
-                name=r[0].split(b'\0')[0]
-                if flags!=1057 or name in (b'root',b'boss'):continue
+                name = textname(r[0])
+                if flags != 1057 or name in ('root', 'boss'):
+                    continue
                 assert 0<=slot<nn and 0<=p<len(glob)-1
                 at=tf+16+slot*64
                 old=np.frombuffer(unit,'<f4',16,at)
                 if np.allclose(old[9:12],loc[:3,3],atol=4e-6,rtol=1e-7):continue
                 par=rows[p][3]
-                assert s.unpack_from('<I',unit,tf+16+nn*132+slot*4)[0]==hash32(name)
+                assert s.unpack_from('<I', unit, tf+16+nn*132+slot*4)[0] == compute_bone_name_hash(name)
                 assert par==s.unpack_from('<HH',unit,tf+16+nn*128+slot*4)[1]
                 for actual,ref in [(packed(slot),glob[-1]),(packed(par),glob[p]),(old[:9].reshape(3,3).T,loc[:3,:3]),(old[12:15],[1,1,1])]:
                     if not np.allclose(actual,ref,rtol=1e-7,atol=3e-5):
-                        raise ValueError(f'{target}/{name.decode()}: unit and authored rig differ beyond the local translation')
+                        raise ValueError(f'{target}/{name}: unit and authored rig differ beyond the local translation')
                 if buf is None:buf=bytearray(unit)
                 s.pack_into('<3f',buf,at+36,*loc[:3,3]);edits+=1
             if buf is not None:records[k]=buf,st,gpu

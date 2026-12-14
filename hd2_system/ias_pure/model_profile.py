@@ -1,6 +1,7 @@
 import math, struct as st, zlib
 import numpy as np
-from .profile_common import hash32, quaternion
+from ...stingray.hash import compute_bone_name_hash
+from .profile_common import quaternion
 from .reference import resolve_reference_forward, quaternion_rotate
 
 PREFIX='mods/lc/ias_patch_physics/profiles/v1/'
@@ -180,7 +181,7 @@ def compile_profile(rows, u, phys, rules, source_rows=None, *, dynamic_facing=No
         node=names[name]
         assert 1<=node<=count, f'{name}: target node outside unit'
         h=st.unpack_from('<I',u,tf+16+132*count+4*(node-1))[0]
-        assert hash32(name.encode())==h
+        assert compute_bone_name_hash(name) == h
         return node
     for ch, js in chain_joints:
         segments = ch.get('patch_segments', ())

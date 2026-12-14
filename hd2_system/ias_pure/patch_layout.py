@@ -106,7 +106,7 @@ def write_paired_metadata(out, plan, ident, name, thumbnail, *, stamp, author, c
     # Never carry source Options, Include/Exclude paths or ancillary files into the new mod.
     manifest = dict(Version=1, Guid=str(ident), Name=name,
                     Options=[dict(Name='启用', Include=plan['default_includes'])],
-                    Author=author, Description='配合 IAS Patch 前置与物理解算 RC3.7.20 以上使用。')
+                    Author=author, Description='配合 IAS Patch 前置与物理解算 RC3.7.21 以上使用。')
     files = {plan['manifest_path']: json.dumps(manifest, ensure_ascii=False).encode()}
     if credits:
         files['credits.json'] = json.dumps(credits, ensure_ascii=False, indent=2).encode()

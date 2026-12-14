@@ -5,10 +5,11 @@ import struct
 from dataclasses import dataclass
 from collections import defaultdict
 
+from ...stingray.hash import compute_bone_name_hash
 from .cover import cover
 from .patch_layout import MaterialPatches, read_group
 from .export_appearance import PACKAGE
-from .profile_common import parse_rig, hash32, hash64, parse_phys, UNIT, LUA, STEM
+from .profile_common import parse_rig, hash64, parse_phys, UNIT, LUA, STEM
 from .export_profiles import compile_models, minimum_runtime
 from .ias_appearance import manifest, appearance, domain_name, fid
 from .model_profile import PREFIX, pose_rules
@@ -90,13 +91,15 @@ def unit_hashes(unit):
 def make_bones(unit, known, rows, uid, *, hashes=None):
     hashes = unit_hashes(unit) if hashes is None else hashes
     count = len(hashes)
-    for name,slot,_ in rows:
-        if not 0 <= slot < count or hashes[slot] != hash32(name.encode()):
+    names = [known[h] if h in known else f'#ID[{h:08x}]' for h in hashes]
+    for name, slot, _ in rows:
+        if not 0 <= slot < count or hashes[slot] != compute_bone_name_hash(name):
             raise ValueError(f'模型和 IAS 骨架不匹配：{hx(uid)} / {name} / 槽位 {slot}')
-    names = [known[h].encode() if h in known else f'#ID[{h:08x}]'.encode() for h in hashes]
+        # A different Unit may use a text label for the same numeric ID.
+        names[slot] = name
     return (struct.pack('<II6f',count,6,.25,.15,.07,.04,.02,.01)
             +struct.pack(f'<{count}I',*hashes)
-            +struct.pack('<6I',*([count]*6))+b''.join(b+b'\0' for b in names))
+            +struct.pack('<6I',*([count]*6))+b''.join(name.encode() + b'\0' for name in names))
 
 def make_binding(side, files, rigs, uid, private):
     key = hx(uid)
@@ -141,7 +144,7 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
     known = {int(k):v for k,v in json.loads(stock.read('bones.json')).items()}
     for rows in rigs.values():
         for bone,_,_ in rows:
-            known[hash32(bone.encode())] = bone
+            known[compute_bone_name_hash(bone)] = bone
     arcs = {arc for arc,key in equipment.values()}
     groups = model.groups()
     missing = arcs-set(groups)

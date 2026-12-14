@@ -2,7 +2,8 @@
 import json
 import struct
 import numpy as np
-from .profile_common import hash32,quaternion
+from ...stingray.hash import compute_bone_name_hash
+from .profile_common import quaternion
 
 def textname(raw):return raw.split(bytes(1))[0].decode()
 
@@ -35,7 +36,7 @@ def compile_rigs(rig_files,members,private,active,donor,static=(),shared_rows=No
                 tg.append(target);corr=np.linalg.solve(sg[si],target);basis.append(corr)
                 if flags!=1057:continue
                 assert nm==textname(src[si][0]) and 0<=slot<nn
-                assert struct.unpack_from("<I",u,t+16+132*nn+4*slot)[0]==hash32(nm.encode())
+                assert struct.unpack_from("<I", u, t+16+132*nn+4*slot)[0] == compute_bone_name_hash(nm)
                 packed_global=np.frombuffer(u,'<f4',16,t+16+64*(nn+slot)).reshape(4,4).T
                 np.testing.assert_allclose(packed_global,target,atol=2e-5)
                 if nm in ('boss','root'):

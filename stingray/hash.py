@@ -54,3 +54,11 @@ def murmur64_hash(data, seed: int = 0):
     
 def murmur32_hash(data, seed: int = 0):
     return murmur64_hash(data, seed) >> 32
+
+
+def compute_bone_name_hash(bone_name: str) -> int:
+    """Numeric Unit bone names already represent the original Stingray ID."""
+    try:
+        return int(bone_name)
+    except ValueError:
+        return murmur32_hash(bone_name.encode("utf-8"))

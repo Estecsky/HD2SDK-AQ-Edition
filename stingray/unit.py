@@ -11,7 +11,7 @@ from copy import deepcopy
 from .. import export_hooks
 from ..utils.memoryStream import MemoryStream, MakeTenBitUnsigned, TenBitUnsigned
 from ..utils.logger import PrettyPrint
-from .hash import murmur32_hash
+from .hash import compute_bone_name_hash, murmur32_hash
 from .gf2_tangent_codec import pack_uv0_tangent
 from ..utils.constants import *
 from ..preferences.access import AQ_PublicClass , AQ_StaticMeshError
@@ -2032,12 +2032,6 @@ def PrepareMesh(og_object):
     bpy.ops.object.mode_set(mode='OBJECT')
     return object
 
-def compute_bone_name_hash(bone_name):
-    try:
-        return int(bone_name)
-    except ValueError:
-        return murmur32_hash(bone_name.encode("utf-8"))
-
 
 def _strip_blender_numeric_suffix(name):
     stem, separator, suffix = name.rpartition(".")
@@ -2912,10 +2906,7 @@ def GetMeshData(og_object, Global_TocManager, Global_BoneNames):
         # loop, a child that appears before its custom parent is silently
         # assigned to transform 0.
         for bone in export_bones:
-            try:
-                name_hash = int(bone.name)
-            except ValueError:
-                name_hash = murmur32_hash(bone.name.encode("utf-8"))
+            name_hash = compute_bone_name_hash(bone.name)
             if name_hash not in transform_info.NameHashes:
                 transform_info.NameHashes.append(name_hash)
                 transform_info.TransformMatrices.append(None)
@@ -2927,10 +2918,7 @@ def GetMeshData(og_object, Global_TocManager, Global_BoneNames):
                 transform_info.NumTransforms += 1
 
         for bone in export_bones:
-            try:
-                name_hash = int(bone.name)
-            except ValueError:
-                name_hash = murmur32_hash(bone.name.encode("utf-8"))
+            name_hash = compute_bone_name_hash(bone.name)
             transform_index = transform_info.NameHashes.index(name_hash)
 
             # set bone matrix
@@ -2969,10 +2957,7 @@ def GetMeshData(og_object, Global_TocManager, Global_BoneNames):
 
             # set bone parent
             if bone.parent:
-                try:
-                    parent_name_hash = int(bone.parent.name)
-                except ValueError:
-                    parent_name_hash = murmur32_hash(bone.parent.name.encode("utf-8"))
+                parent_name_hash = compute_bone_name_hash(bone.parent.name)
                 try:
                     parent_transform_index = transform_info.NameHashes.index(parent_name_hash)
                     transform_info.TransformEntries[transform_index].ParentBone = parent_transform_index
