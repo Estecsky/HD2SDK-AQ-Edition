@@ -1,6 +1,6 @@
 """HD2SDK AQ Edition 的唯一版本源。"""
 
-VERSION = (2, 7, 1)
+VERSION = (2, 7, 2)
 PRERELEASE = ()
 PACKAGE_NAME = "HD2SDK-AQ-Edition"
 

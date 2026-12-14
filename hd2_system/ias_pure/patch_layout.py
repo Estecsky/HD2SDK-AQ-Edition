@@ -193,7 +193,7 @@ class MaterialPatches:
         else:
             put(records, key, parts)
 
-    def plan(self, model, equipment_arcs):
+    def plan(self, model, equipment_arcs, *, reserve_hosts=True):
         from .export_appearance import EXTS
 
         if set(self._sources) != {s for stems in model.groups().values() for s in stems}:
@@ -221,9 +221,11 @@ class MaterialPatches:
                     raise ValueError(f'展平后 Patch 槽位冲突（{src.archive} / {src.slot}）：{prior.path} / {src.path}')
 
         core = _free_stem(MAIN, protected, boot=True)
-        if MAIN in equipment_arcs:
-            raise ValueError(f'装备预览必须使用独立装备归档，不能写入启动归档 {MAIN}。')
-        hosts = {arc: _free_stem(arc, protected) for arc in sorted(equipment_arcs)}
+        hosts = {}
+        if reserve_hosts:
+            if MAIN in equipment_arcs:
+                raise ValueError(f'装备预览必须使用独立装备归档，不能写入启动归档 {MAIN}。')
+            hosts = {arc: _free_stem(arc, protected) for arc in sorted(equipment_arcs)}
         self._protected = tuple(protected[pos] for pos in sorted(protected))
         return dict(core_stem=core, host_stems=hosts, manifest_path='manifest.json',
                     default_includes=['Addon'],

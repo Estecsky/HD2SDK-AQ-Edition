@@ -135,7 +135,7 @@ class PairedResources:
     version: str
 
 
-def collect_resources(model, side, stock, index, loaded, entry):
+def collect_resources(model, side, stock, index, loaded, entry, *, export_armory_preview):
     """Resolve authored resources and compile the loadable equipment packages in memory."""
     _, owned, equipment, rigs, _, _ = loaded
     known = {int(k):v for k,v in json.loads(stock.read('bones.json')).items()}
@@ -194,7 +194,7 @@ def collect_resources(model, side, stock, index, loaded, entry):
                         if bindings.setdefault(private,binding)!=binding:
                             raise ValueError('部件的物理配置发生冲突：'+hx(uid))
                         deps[arc].add((LUA,hash64((PREFIX+hx(private)).encode())))
-    plan = layers.plan(model, arcs)
+    plan = layers.plan(model, arcs, reserve_hosts=export_armory_preview)
     message('正在编译骨架、物理链和姿态规则…')
     modules,defs = compile_models(side, bindings.values(), lambda item: records[UNIT, int(item['unit'],16)][0], rigs) if bindings else ({},{})
     for path,source in modules.items():

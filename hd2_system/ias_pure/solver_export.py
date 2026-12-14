@@ -64,7 +64,8 @@ def _preview_hosts(namespace, model, routes, archives, stock, donor):
         return allocate(namespace, model, routes, archives, physical, original, donor, verify_shared)
 
 
-def compile_owner(rig_files, members, private, static, records, selections, routes, domains, stock, *, name, model_id, entry, namespace, version, author, preview):
+def compile_owner(rig_files, members, private, static, records, selections, routes, domains, stock, *,
+                  name, model_id, entry, namespace, version, author, preview, export_armory_preview):
     """Compile a descriptor and native hosts against the same private Units used by the packages."""
     archives = {domain: arc for domain, (arc, _) in selections.items()}
     catalog = stock.catalog
@@ -92,7 +93,10 @@ def compile_owner(rig_files, members, private, static, records, selections, rout
     rig = _compile_skeleton(rig_files, members, private, active, donor, static, records)
     rest = rig.get('pose_rest')
     with weight_cache():
-        hosts, native = _preview_hosts(namespace, model, routes, archives, stock, donor)
+        if export_armory_preview:
+            hosts, native = _preview_hosts(namespace, model, routes, archives, stock, donor)
+        else:
+            hosts, native = {}, {'hosts': {}, 'owner': {}}
         fp_masks = masks(rig['profiles'], donor, records) if rest is not None else {}
     script = render_owner(entry=entry, author=author, version=version, model=model, routes=routes,
                           operations=rig['operations'], profiles=rig['profiles'], native_menu=native,
@@ -162,7 +166,7 @@ def _write_verified(target, model, assets, hosts, owner, script, ident, title, a
             os.link(candidate, target)
 
 
-def export_paired(model, side, side_path, target, *, game_data=None):
+def export_paired(model, side, side_path, target, *, game_data=None, export_armory_preview=False):
     """Export using the caller's open model/companion. Return the newly published ZIP path."""
     target = Path(target)
     if target.suffix.lower() != '.zip':
@@ -181,10 +185,13 @@ def export_paired(model, side, side_path, target, *, game_data=None):
     namespace = 'ias_port/' + model_id
     entry = 'mods/' + namespace
     with open_stock(game_data, equipment) as stock:
-        assets = collect_resources(model, side, stock, stock.index, loaded, entry)
+        assets = collect_resources(model, side, stock, stock.index, loaded, entry,
+                                   export_armory_preview=export_armory_preview)
         owner, script, hosts = compile_owner(rig_files, members, assets.private, assets.static, assets.records,
-                                             equipment, assets.routes, assets.domains, stock, name=name, model_id=model_id, entry=entry, namespace=namespace,
-                                             version=assets.version, author=author, preview=assets.preview)
+                                             equipment, assets.routes, assets.domains, stock,
+                                             name=name, model_id=model_id, entry=entry, namespace=namespace,
+                                             version=assets.version, author=author, preview=assets.preview,
+                                             export_armory_preview=export_armory_preview)
     put(assets.records, owner, (struct.pack('<II', len(script), 2) + script, b'', b''))
     _write_verified(target, model, assets, hosts, owner, script, ident, patch_title(name, source_stem), author, credits)
     return target

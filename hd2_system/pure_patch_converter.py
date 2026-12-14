@@ -29,7 +29,7 @@ def paired_output(target, overwrite):
             os.link(result, target)
 
 
-def convert(model_zip, group_zip, destination, *, game_data=None):
+def convert(model_zip, group_zip, destination, *, game_data=None, export_armory_preview=False):
     """Compile only the explicitly supplied model ZIP and disk companion group."""
     from .runtime_group_models import open_selected_models
     from .runtime_group_pure import CompanionReader, existing_group
@@ -46,7 +46,8 @@ def convert(model_zip, group_zip, destination, *, game_data=None):
         manifest, files, members = existing
         with open_selected_models(members, grouped=True, model_zip=model_path) as model:
             from .ias_pure.solver_export import export_paired
-            export_paired(model, CompanionReader(files, verified_manifest=manifest), group, result, game_data=game_data)
+            export_paired(model, CompanionReader(files, verified_manifest=manifest), group, result,
+                          game_data=game_data, export_armory_preview=export_armory_preview)
     return target
 
 

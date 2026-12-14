@@ -59,6 +59,9 @@ SETTINGS_PROPERTIES = {
     'IndependentRuntimeGroupPurePatch': BoolProperty(
         name='合并为纯 Patch', default=True,
         description='自动查找与配套对应的模型 Patch，输出可直接安装的纯 Patch ZIP'),
+    'IndependentRuntimeGroupArmoryPreview': BoolProperty(
+        name='导出军械库模型预览', default=False,
+        description='在军械库中预览替换后的模型。关闭时则展示原版军械库模型，F4 封面和游戏内幻化仍可用。\n建议不导出，游戏带有预览资源限制，超出限制会使游戏崩溃'),
     'IndependentRuntimeGroupPathA': StringProperty(
         name='配套文件 1', update=_normalize_setting('IndependentRuntimeGroupPathA')),
     'IndependentRuntimeGroupPathB': StringProperty(
@@ -98,6 +101,8 @@ def draw_runtime_group(layout, settings, addon_prefs):
     box.prop(settings, 'IndependentRuntimeGroupIcon')
     row = box.row(align=True)
     row.prop(settings, 'IndependentRuntimeGroupPurePatch')
+    if settings.IndependentRuntimeGroupPurePatch:
+        box.prop(settings, 'IndependentRuntimeGroupArmoryPreview')
     row = box.row(align=True)
     row.operator('helldiver2.independent_runtime_group', text='合并 Mod 配套组', icon='PACKAGE')
     if settings.IndependentRuntimeGroupPurePatch:
@@ -152,6 +157,7 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
     # Only an invoked file browser may authorize overwrite via its native prompt.
     browser_invoked: BoolProperty(default=False, options={'HIDDEN', 'SKIP_SAVE'})
     pure_patch: BoolProperty(default=True, options={'HIDDEN', 'SKIP_SAVE'})
+    export_armory_preview: BoolProperty(default=False, options={'HIDDEN', 'SKIP_SAVE'})
 
     def check(self, context):
         normalized = output_path(_absolute(self.filepath), pure_patch=_pure_mode(self, context))
@@ -163,6 +169,7 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
     def invoke(self, context, event):
         settings = context.scene.Hd2ToolPanelSettings
         self.pure_patch = settings.IndependentRuntimeGroupPurePatch
+        self.export_armory_preview = settings.IndependentRuntimeGroupArmoryPreview
         try:
             paths = validate_inputs([
                 _absolute(settings.IndependentRuntimeGroupPathA),
@@ -206,6 +213,8 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
             options = dict(identity=identity, name=name, overwrite=overwrite,
                            icon_path=_absolute(settings.IndependentRuntimeGroupIcon))
             if pure:
+                options['export_armory_preview'] = (self.export_armory_preview if self.browser_invoked
+                                                    else settings.IndependentRuntimeGroupArmoryPreview)
                 raw = context.scene.get(saved_package_context.SCENE_PROPERTY, '')
                 scene_name = settings.IndependentRuntimeGroupName.strip()
                 suggested = scene_name or settings.IndependentProjectName.strip() or 'Mod 配套组'

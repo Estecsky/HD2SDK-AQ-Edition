@@ -81,7 +81,7 @@ def existing_group(source, name_override=None, icon_path=None):
 
 
 def write_pure_group(inputs, target, *, identity, name, overwrite=False, icon_path=None, locators=(), game_data=None,
-                     existing_name=None):
+                     existing_name=None, export_armory_preview=False):
     from .pure_patch_converter import paired_output
     from .runtime_group_models import open_selected_models
 
@@ -94,5 +94,6 @@ def write_pure_group(inputs, target, *, identity, name, overwrite=False, icon_pa
         manifest, files, members = existing or collect_group(paths, identity=identity, name=name, icon_path=icon_path)
         with open_selected_models(members, locators=locators, grouped=bool(existing), destination=target) as model:
             from .ias_pure.solver_export import export_paired
-            export_paired(model, CompanionReader(files, verified_manifest=manifest), paths[0], result, game_data=game_data)
+            export_paired(model, CompanionReader(files, verified_manifest=manifest), paths[0], result,
+                          game_data=game_data, export_armory_preview=export_armory_preview)
     return manifest
