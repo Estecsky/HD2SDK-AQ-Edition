@@ -4,7 +4,7 @@ bl_info = {
     "category": "Import-Export",
     "author": "kboykboy2, AQ_Echoo",
     "warning": "此为修改版",
-    "version": (2, 7, 3),
+    "version": (2, 7, 4),
     "doc_url": "https://github.com/Estecsky/HD2SDK-AQ-Edition"
 }
 
@@ -80,6 +80,7 @@ from .hd2_system import physics_update_io
 from .hd2_system import morph_blender, morph_format, morph_packaging
 from .hd2_system import test_deployment, author_credit
 from .hd2_system import runtime_group_ui
+from .hd2_system.independent_scene_graph import clear_discarded_node_offsets, order_independent_unit_nodes
 from .hd2_system.physics_packaging import scope_physics_project, published_unit_rows
 from .hd2_system.sdk_adapter import weighted_bones_by_save_job
 from .preferences.access import AQ_PublicClass, AQ_StaticMeshError
@@ -4390,8 +4391,6 @@ def _independent_morph_revision(context, plan):
 
 
 def _validate_independent_morph_revision(context, plan, recipe):
-    if recipe is not None and not morph_format.EXPORT_AVAILABLE:
-        raise IndependentPackagingError(morph_format.EXPORT_UNAVAILABLE + '，请移除形态键后重新保存模型')
     current = _independent_morph_revision(context, plan)
     if current != (recipe or {}).get('source_sha256'):
         raise IndependentPackagingError('形态键、默认值或模型输入已变化，请重新“保存独立部位与差分”后导出')
@@ -4463,9 +4462,6 @@ def _attach_independent_morph(context, plan, patch, compiled, recipe, isolated_r
     if recipe is _MORPH_RECIPE_UNSET:
         record = _saved_independent_record(context, required=False)
         recipe = record.get('morph_recipe') if record else None
-    if (not morph_format.EXPORT_AVAILABLE
-            and (recipe is not None or morph_revision not in (None, _MORPH_RECIPE_UNSET))):
-        raise IndependentPackagingError(morph_format.EXPORT_UNAVAILABLE + '，请移除形态键后重新保存模型')
     revision = (_validate_independent_morph_revision(context, plan, recipe)
                 if morph_revision is _MORPH_RECIPE_UNSET else morph_revision)
     if revision is None:
@@ -4655,13 +4651,6 @@ def _compile_independent_physics(context, plan, *, patch=None, morph_recipe=_MOR
 
 
 def _write_independent_physics_archive(patch_path, compiled, runtime_manifest=None, isolation_manifest=None):
-    if not morph_format.EXPORT_AVAILABLE:
-        files = {} if compiled is None else compiled["files"]
-        if (any(name.lower().endswith(morph_format.SUFFIX) for name in files)
-                or (compiled is not None and 'morph' in compiled.get('manifest', {}))
-                or any(companion is not None and companion['file_name'].lower().endswith(morph_format.SUFFIX)
-                       for companion in (runtime_manifest, isolation_manifest))):
-            raise IndependentPackagingError(morph_format.EXPORT_UNAVAILABLE)
     target = Path(str(patch_path) + ".hd2irpack.zip")
     if compiled is None and runtime_manifest is None and isolation_manifest is None:
         if target.exists():
@@ -5033,6 +5022,8 @@ def _apply_independent_armor_cleanup(context, plan):
         source = deepcopy(source)
         source.Load(True, False, False)
         point = make_point_unit(source.LoadedData)
+        order_independent_unit_nodes(point)
+        clear_discarded_node_offsets(point, source.TocData)
         toc, gpu = MemoryStream(IOMode="write"), MemoryStream(IOMode="write")
         point.Serialize(toc, gpu, manager)
         entry = deepcopy(source)
@@ -5309,7 +5300,7 @@ class SaveStingrayMeshOperator(Operator):
                 return {'CANCELLED'}
             return bpy.ops.helldiver2.independent_package_save()
         if object is not None and object.type == 'MESH' and object.data.shape_keys is not None:
-            self.report({'ERROR'}, morph_format.EXPORT_UNAVAILABLE + "，请先应用或移除形态键后再保存")
+            self.report({'ERROR'}, "带形态键的模型请使用独立封包保存，以生成 .hd2morph 配套；普通保存已取消，源模型未修改")
             return {'CANCELLED'}
         try:
             return self._save_mesh(context, self.object_id)
@@ -5397,7 +5388,10 @@ class SaveStingrayMeshOperator(Operator):
                 self.report({'ERROR'}, f"MeshInfoIndex of {mesh_index} for {object.name} 超过了网格数量。预期最大 MeshInfoIndex 为: {excpectedLength}。请检查自定义属性是否匹配此值并重新保存网格。")
                 return{'CANCELLED'}
 
-
+        # Finish the independent Unit hierarchy before serialization and rig compilation.
+        if templates is not None:
+            order_independent_unit_nodes(Entry.LoadedData)
+            clear_discarded_node_offsets(Entry.LoadedData, Entry.TocData)
 
         have_self_id = False
         # 转换ID检查与修正
@@ -5469,7 +5463,7 @@ class BatchSaveStingrayMeshOperator(Operator):
         if context.scene.Hd2ToolPanelSettings.IndependentPackagingMode:
             return bpy.ops.helldiver2.independent_package_save()
         if any(obj.type == 'MESH' and obj.data.shape_keys is not None for obj in context.selected_objects):
-            self.report({'ERROR'}, morph_format.EXPORT_UNAVAILABLE + "，请先应用或移除形态键后再批量保存")
+            self.report({'ERROR'}, "带形态键的模型请使用独立封包保存，以生成 .hd2morph 配套；普通批量保存已取消，源模型未修改")
             return {'CANCELLED'}
         start = time.time()
         errors = False
@@ -7585,6 +7579,11 @@ class HellDivers2ToolsPanel(Panel):
                     text="自动整合物理与姿态驱动",
                     icon='PHYSICS',
                 )
+                batch_settings = getattr(scene, "hd2bt_settings", None)
+                if hasattr(batch_settings, "shape_key_export_mode"):
+                    box.prop(batch_settings, "shape_key_export_mode")
+                else:
+                    box.label(text="导出形态键需启用 Batch 0.9.7 或更高版本", icon='INFO')
                 box.label(text=_independent_selection_summary(context), icon='RESTRICT_SELECT_OFF')
                 box.prop(addon_prefs, "AutoCleanArmor", text="保存时自动清理余下甲片")
                 row = box.row(align=True)

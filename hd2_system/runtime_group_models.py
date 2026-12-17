@@ -12,7 +12,8 @@ import uuid
 from zipfile import BadZipFile, ZipFile
 import zlib
 
-from .material_packaging import ARCHIVE_NAME as MAIN, PACK_SUFFIXES as SUFFIXES, UNIT_TYPE
+from .material_packaging import (ARCHIVE_NAME as MAIN, PACK_SUFFIXES as SUFFIXES, UNIT_TYPE,
+                                 MATERIAL_TYPE, RESOURCE_TYPES)
 from .ias_pure.archive_metadata import _disk_stamp, zip_member_stamp
 from .physics_packaging import all_published_unit_ids
 from .resource_isolation import BONES, PACKAGE
@@ -117,6 +118,8 @@ class _Patch:
                 return UNIT_TYPE
             if types and types <= {BONES, PACKAGE}:
                 return PACKAGE if PACKAGE in types else BONES
+            if MATERIAL_TYPE in types and types <= RESOURCE_TYPES:
+                return MATERIAL_TYPE
             if types == {RENDER_CONFIG} and count == 1:
                 if struct.unpack('<QQ', stream.read(16)) == (int(self.arc, 16), RENDER_CONFIG):
                     return RENDER_CONFIG
@@ -200,6 +203,25 @@ class _Patch:
                         size -= len(block)
             result.append(digest.digest())
         return tuple(result)
+
+    def material(self, uid):
+        """Read a shader source without loading or repackaging the rest of a material pack."""
+        self.validate_ranges()
+        parts = []
+        for suffix, (offset, size) in zip(SUFFIXES, self.entries[uid, MATERIAL_TYPE]):
+            if not size:
+                parts.append(b'')
+                continue
+            with self.open(suffix) as stream:
+                if stream is None:
+                    raise ValueError(f'缺少材质附属文件：{self.name}{suffix}')
+                stream.seek(offset)
+                data = stream.read(size)
+                if len(data) != size:
+                    raise ValueError(f'材质数据被截断：{self.name}{suffix}')
+                parts.append(data)
+        main, gpu, stream = parts
+        return main, stream, gpu
 
 
 def _unicode_path(extra, raw):
@@ -350,7 +372,7 @@ def _manifest_scopes(archive, names, stems):
     return scopes
 
 
-def _discover(paths, required, stack, *, explicit_zip=None):
+def _discover(paths, required, stack, *, explicit_zip=None, include_materials=False):
     patches = []
     companions = []
     arcs = required.keys()
@@ -376,7 +398,7 @@ def _discover(paths, required, stack, *, explicit_zip=None):
         duplicates = set()
         for info in archive.infolist():
             leaf = PurePosixPath(info.orig_filename.replace('\\', '/')).name.lower()
-            if leaf.startswith(MAIN + '.patch_') and MAIN not in arcs:
+            if leaf.startswith(MAIN + '.patch_') and MAIN not in arcs and not include_materials:
                 continue
             if leaf != 'manifest.json':
                 match = PATCH.match(leaf)
@@ -402,7 +424,8 @@ def _discover(paths, required, stack, *, explicit_zip=None):
                 if patch.arc not in arcs:
                     continue
                 kind = UNIT_TYPE  # Report a malformed model if the companion identifies it.
-            if (patch.arc in arcs and kind in (UNIT_TYPE, BONES, PACKAGE)) or kind == RENDER_CONFIG:
+            if ((patch.arc in arcs and kind in (UNIT_TYPE, BONES, PACKAGE)) or kind == RENDER_CONFIG
+                    or (include_materials and kind == MATERIAL_TYPE)):
                 candidates[stem] = (patch, kind)
         if not any(kind == UNIT_TYPE for patch, kind in candidates.values()):
             continue
@@ -537,12 +560,12 @@ def _choose(path, member, patches, records, protected, *, grouped=False, model_z
 
 
 def _model_companions(models, companions):
-    """Keep native configs and sibling bone/package tables for the selected model."""
+    """Match supplemental patches only inside the chosen archive and author branch."""
     for patch in companions:
         for model in models:
             if model.path != patch.path or model.owner != patch.owner:
                 continue
-            if patch.candidate_kind != RENDER_CONFIG:
+            if patch.candidate_kind not in (RENDER_CONFIG, MATERIAL_TYPE):
                 if patch.arc != model.arc or patch.source_folder != model.source_folder:
                     continue
             elif not patch.owner and patch.source_folder != model.source_folder:
@@ -573,6 +596,9 @@ class SelectedModels:
         self.sources = protected.copy()
         self._groups = defaultdict(list)
         self._selected = tuple(selected)
+        self._material_patches = {}
+        self._material_cache = {}
+        self._used_materials = set()
         folders = {}
         for patch in selected:
             patch.validate_ranges()
@@ -593,6 +619,39 @@ class SelectedModels:
 
     def groups(self):
         return self._groups
+
+    def index_morph_materials(self, selected, companions, arcs):
+        """Separate authoring packs supply only referenced materials to the morph compiler."""
+        for arc in arcs:
+            models = [p for p in selected if p.arc == arc]
+            candidates = list(_model_companions(models, companions))
+            for folder in {p.path.parent for p in models if not p.archive}:
+                for path in folder.glob(MAIN + '.patch_*'):
+                    if not PATCH.fullmatch(path.name) or not path.is_file():
+                        continue
+                    patch = _Patch(path, path.name.lower())
+                    try:
+                        if patch.candidate_kind == MATERIAL_TYPE:
+                            candidates.append(patch)
+                    except (ValueError, OSError, struct.error):
+                        continue
+            self._material_patches[arc] = candidates
+
+    def morph_material(self, arc, uid):
+        key = arc, uid
+        if key in self._material_cache:
+            return self._material_cache[key]
+        result = None
+        for patch in self._material_patches.get(arc, ()):
+            if (uid, MATERIAL_TYPE) not in patch.entries:
+                continue
+            parts = patch.material(uid)
+            self._used_materials.add(patch)
+            if result is not None and parts != result:
+                raise ValueError(f'多份配套材质 {uid:016x} 的内容不一致')
+            result = parts
+        self._material_cache[key] = result
+        return result
 
     def resource_groups(self, stems, armor, reader):
         # The companion has already selected the model patches by their Unit IDs.
@@ -619,7 +678,7 @@ class SelectedModels:
             return source.read()
 
     def verify_sources(self):
-        for patch in self._selected:
+        for patch in (*self._selected, *self._used_materials):
             if not patch.archive and patch.file_state() != patch.original_state:
                 raise ValueError(f'读取期间模型三件套已改变：{patch.path}')
 
@@ -630,7 +689,10 @@ def open_selected_models(members, *, locators=(), grouped=False, model_zip=None,
     selected, pending = [], []
     protected = set()
     required = defaultdict(set)
+    morph_arcs = set()
     for path, member in members:
+        if any(name.endswith('.hd2morph') for name in member['files']):
+            morph_arcs.add(member['archive'])
         expected = _expected(member)
         stem = path.name.lower().removesuffix(COMPANION)
         exact = path.with_name(stem)
@@ -653,7 +715,8 @@ def open_selected_models(members, *, locators=(), grouped=False, model_zip=None,
             patches = []
             for source in sorted(sources):
                 try:
-                    candidates, attached = _discover((source,), required, stack, explicit_zip=model_zip)
+                    candidates, attached = _discover((source,), required, stack, explicit_zip=model_zip,
+                                                     include_materials=bool(morph_arcs))
                 except (ValueError, BadZipFile, OSError) as exc:
                     if source == model_zip:
                         raise
@@ -676,7 +739,8 @@ def open_selected_models(members, *, locators=(), grouped=False, model_zip=None,
                              and (r['plan']['project_id'], r['plan']['archive_name']) in ids}
                 if model_zip:
                     locations.intersection_update({model_zip})
-                extra, old_companions = _discover({p for p in locations - sources if p.is_file()}, required, stack)
+                extra, old_companions = _discover({p for p in locations - sources if p.is_file()}, required, stack,
+                                                  include_materials=bool(morph_arcs))
                 companions.extend(old_companions)
                 for path, member in missing:
                     matched = _choose(path, member, [p for p in (*patches, *extra) if p.path in locations],
@@ -689,7 +753,12 @@ def open_selected_models(members, *, locators=(), grouped=False, model_zip=None,
                                          '请把该版本的模型三件套或模型 ZIP 放到配套旁边')
                     selected.extend(matched)
         selected = list(dict.fromkeys(selected))
+        if morph_arcs:
+            materials = [p for p in companions if p.candidate_kind == MATERIAL_TYPE]
+            companions = [p for p in companions if p.candidate_kind != MATERIAL_TYPE]
         model = SelectedModels([*selected, *_model_companions(selected, companions)], protected)
+        if morph_arcs:
+            model.index_morph_materials(selected, materials, morph_arcs)
         if destination is not None and destination.resolve() in model.sources:
             raise ValueError('输出路径不能覆盖配套对应的模型源文件')
         yield model

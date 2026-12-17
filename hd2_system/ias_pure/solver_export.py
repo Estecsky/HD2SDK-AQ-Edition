@@ -16,7 +16,7 @@ from .ias_retarget import compile_rigs
 from .lifecycle import descriptor, physical_contracts
 from .live_stock import open_stock
 from .native_menu_host import weight_cache
-from .patch_layout import RENDER_CONFIG, pack_base, write_paired_metadata
+from .patch_layout import MATERIAL, RENDER_CONFIG, pack_base, write_paired_metadata
 from .pose_rest import read_rest
 from .prepare import collect_resources, load_side, pairs, put
 from .profile_common import LUA, UNIT, hash64
@@ -65,7 +65,7 @@ def _preview_hosts(namespace, model, routes, archives, stock, donor):
 
 
 def compile_owner(rig_files, members, private, static, records, selections, routes, domains, stock, *,
-                  name, model_id, entry, namespace, version, author, preview, export_armory_preview):
+                  name, model_id, entry, namespace, version, author, preview, export_armory_preview, morph=None):
     """Compile a descriptor and native hosts against the same private Units used by the packages."""
     archives = {domain: arc for domain, (arc, _) in selections.items()}
     catalog = stock.catalog
@@ -81,6 +81,8 @@ def compile_owner(rig_files, members, private, static, records, selections, rout
         model['author'] = author
     if preview:
         model['preview_texture'] = preview
+    if morph:
+        model['morph'] = morph
 
     def donor(key):
         body, stream, gpu = records[UNIT, int(key, 16)]
@@ -110,6 +112,14 @@ def compile_owner(rig_files, members, private, static, records, selections, rout
         for key, targets in variants.items():
             if routes[key][1] == domain:
                 required.update((UNIT, int(target, 16)) for target in targets)
+                if morph:
+                    for target in targets:
+                        profile = morph['profiles'].get(target, {})
+                        for material in profile.get('materials', ()):
+                            resource = (MATERIAL, int(material, 16))
+                            if resource not in records:
+                                raise ValueError(f'{arc} 缺少部件 {target} 的形态材质 {material}')
+                            required.add(resource)
         if preview:
             cover_key = (hash64(b'texture'), int(preview, 16))
             if cover_key not in records or not records[cover_key][2]:
@@ -133,8 +143,11 @@ def _write_verified(target, model, assets, hosts, owner, script, ident, title, a
         candidate = Path(directory) / 'result.zip'
         with ZipFile(candidate, 'x', ZIP_DEFLATED, compresslevel=3) as out:
             core, materials = assets.materials.write(out, model, assets.records, pack_base, layout, stamp=stamp)
-            cover = {(hash64(b'texture'), int(assets.preview, 16))} if assets.preview else set()
-            if {key for key in core if key[0] in MATERIAL_TYPES} != cover:
+            expected_art = {(hash64(b'texture'), int(assets.preview, 16))} if assets.preview else set()
+            if assets.morph:
+                expected_art.update((MATERIAL, int(mid, 16)) for profile in assets.morph['profiles'].values()
+                                    for mid in profile['materials'])
+            if {key for key in core if key[0] in MATERIAL_TYPES} != expected_art:
                 raise ValueError('独立模型主补丁包含意外的材质或贴图。')
             for ext, data in zip(EXTS, pack_base(core), strict=True):
                 out.writestr(member_zipinfo(stem + ext, stamp, out), data)
@@ -166,7 +179,7 @@ def _write_verified(target, model, assets, hosts, owner, script, ident, title, a
             os.link(candidate, target)
 
 
-def export_paired(model, side, side_path, target, *, game_data=None, export_armory_preview=False):
+def export_paired(model, side, side_path, target, *, game_data=None, export_armory_preview=False, morph_report=None):
     """Export using the caller's open model/companion. Return the newly published ZIP path."""
     target = Path(target)
     if target.suffix.lower() != '.zip':
@@ -191,7 +204,9 @@ def export_paired(model, side, side_path, target, *, game_data=None, export_armo
                                              equipment, assets.routes, assets.domains, stock,
                                              name=name, model_id=model_id, entry=entry, namespace=namespace,
                                              version=assets.version, author=author, preview=assets.preview,
-                                             export_armory_preview=export_armory_preview)
+                                             export_armory_preview=export_armory_preview, morph=assets.morph)
     put(assets.records, owner, (struct.pack('<II', len(script), 2) + script, b'', b''))
     _write_verified(target, model, assets, hosts, owner, script, ident, patch_title(name, source_stem), author, credits)
+    if morph_report and (assets.morph or assets.morph_warnings):
+        morph_report(assets.morph, assets.morph_warnings)
     return target

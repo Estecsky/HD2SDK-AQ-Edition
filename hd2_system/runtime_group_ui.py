@@ -58,7 +58,7 @@ SETTINGS_PROPERTIES = {
     'IndependentRuntimeGroupExpanded': BoolProperty(name='合并 Mod 配套组', default=False),
     'IndependentRuntimeGroupPurePatch': BoolProperty(
         name='合并为纯 Patch', default=True,
-        description='自动查找与配套对应的模型 Patch，输出可直接安装的纯 Patch ZIP'),
+        description='自动查找与配套对应的模型 Patch，输出可直接安装的纯 Patch ZIP\n若配套中包含形态键，请将独立材质 Patch 放在模型旁或同一模型 ZIP 中'),
     'IndependentRuntimeGroupArmoryPreview': BoolProperty(
         name='导出军械库模型预览', default=False,
         description='在军械库中预览替换后的模型。关闭时则展示原版军械库模型，F4 封面和游戏内幻化仍可用。\n建议不导出，游戏带有预览资源限制，超出限制会使游戏崩溃'),
@@ -212,7 +212,19 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
             name = self.group_name.strip() or settings.IndependentRuntimeGroupName.strip() or settings.IndependentProjectName.strip() or 'Mod 配套组'
             options = dict(identity=identity, name=name, overwrite=overwrite,
                            icon_path=_absolute(settings.IndependentRuntimeGroupIcon))
+            morph_status = ''
+            warnings = ()
+
+            def report_morph(morph, issues):
+                nonlocal morph_status, warnings
+                warnings = issues
+                if morph:
+                    morph_status = f"已转换形态键（{len(morph['profiles'])} 个部件，{len(morph['channels'])} 个通道）"
+                else:
+                    morph_status = '形态键未启用，已保留原外观'
+
             if pure:
+                options['morph_report'] = report_morph
                 options['export_armory_preview'] = (self.export_armory_preview if self.browser_invoked
                                                     else settings.IndependentRuntimeGroupArmoryPreview)
                 raw = context.scene.get(saved_package_context.SCENE_PROPERTY, '')
@@ -229,7 +241,12 @@ class IndependentRuntimeGroupOperator(Operator, ExportHelper):
             if manifest.get('id', identity) == identity:
                 context.scene['HD2IR_RuntimeGroupId'] = identity
             kind = '纯 Patch' if pure else '运行时配套组'
-            self.report({'INFO'}, f"已将 {len(manifest['members'])} 套配套导出为{kind}：{target}")
+            result = f"已将 {len(manifest['members'])} 套配套导出为{kind}：{target}"
+            if morph_status:
+                result += '。' + morph_status
+            if warnings:
+                result += f'。有 {len(warnings)} 项跳过，详见系统控制台。{warnings[0]}'
+            self.report({'WARNING'} if warnings else {'INFO'}, result)
             return {'FINISHED'}
         except Exception as error:
             self.report({'ERROR'}, str(error))

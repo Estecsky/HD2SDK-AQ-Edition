@@ -19,8 +19,6 @@ import struct
 import bpy
 from mathutils import Vector
 
-from . import morph_format
-
 
 METADATA_PROP = "HD2SDK_MorphChannelsV1"
 NORMAL_STRATEGY = "normalized_linear_delta"
@@ -36,17 +34,16 @@ class MorphGeometryError(ValueError):
 
 
 def require_export_enabled(objects, scene):
-    """Keep the public release gate independent of saved Batch preferences."""
+    """Use the Batch scene enum, never a sticky process-global export override."""
     settings = getattr(scene, "hd2bt_settings", None)
-    if (morph_format.EXPORT_AVAILABLE
-            and getattr(settings, "shape_key_export_mode", "DISABLED") == "ENABLED"):
+    if getattr(settings, "shape_key_export_mode", "DISABLED") == "ENABLED":
         return
     names = sorted({obj.name for obj in objects if obj.type == 'MESH'
                     and obj.data.shape_keys is not None})
     if names:
         raise MorphGeometryError(
-            morph_format.EXPORT_UNAVAILABLE + '，已取消保存/导出：' + '、'.join(names)
-            + '。请先应用或移除形态键（包括 Basis）；源模型未修改'
+            '导出形态键当前为“不导出”，已取消保存/导出：' + '、'.join(names)
+            + '。请在 Batch 的“潜兵工作骨架”下将“导出形态键”设为“导出”，或先应用/移除形态键（包括 Basis）；源模型未修改'
         )
 
 
@@ -419,6 +416,22 @@ def source_revision(objects):
         for slot in obj.material_slots:
             text(slot.name)
             text(slot.link)
-        for normal in _corner_normals(obj.data):
+        mesh = obj.data
+        if hasattr(mesh, "use_auto_smooth") and not mesh.use_auto_smooth:
+            # Blender 4.0 recomputes unsplit vertex normals in parallel. The
+            # last bits can change on reload even with identical source data.
+            # Geometry and smoothing are already hashed above. Read authored
+            # split normals on a copy so the source shading stays untouched.
+            if not mesh.has_custom_normals:
+                continue
+            scratch = mesh.copy()
+            try:
+                scratch.use_auto_smooth = True
+                normals = _corner_normals(scratch)
+            finally:
+                bpy.data.meshes.remove(scratch)
+        else:
+            normals = _corner_normals(mesh)
+        for normal in normals:
             numbers(normal)
     return digest.hexdigest()

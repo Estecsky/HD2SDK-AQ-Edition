@@ -53,8 +53,6 @@ def runtime_payloads(compiled, *companions):
             raise TestDeploymentError("运行时配套文件名或数据类型无效")
         if name.endswith('.hd2morph'):
             from . import morph_format
-            if not morph_format.EXPORT_AVAILABLE:
-                raise TestDeploymentError(morph_format.EXPORT_UNAVAILABLE)
             try:
                 document = morph_format.decode(data)
             except morph_format.MorphFormatError as error:

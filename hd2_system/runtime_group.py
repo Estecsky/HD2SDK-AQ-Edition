@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import tempfile
 import zipfile
-from . import mod_icon, morph_format
+from . import mod_icon
 
 LIMIT = 256 * 1024 * 1024
 LEAF = re.compile(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(rigbin|hd2phys|hd2shared|hd2pose|hd2preview|hd2morph|ini|hd2author)\Z')
@@ -51,8 +51,6 @@ def read_member(path):
                     raise ValueError('配套中包含多个 Mod 图标')
                 icon = mod_icon.validate_member(name, archive.read(entry))
                 continue
-            if not morph_format.EXPORT_AVAILABLE and name.lower().endswith(morph_format.SUFFIX):
-                raise ValueError(morph_format.EXPORT_UNAVAILABLE + '，无法合并含形态键数据的配套 ZIP')
             if (not name.startswith('HD2IndependentRig/') or
                     not LEAF.fullmatch(name[len('HD2IndependentRig/'):]) or
                     (entry.external_attr >> 16) & 0xf000 == 0xa000):
@@ -64,6 +62,7 @@ def read_member(path):
         if match:
             identities.add(match.groups())
         if name.endswith('.hd2morph'):
+            from . import morph_format
             document = morph_format.decode(data)
             identity = document['project_id'], document['archive_id']
             if name != 'HD2IndependentRig/' + '.'.join(identity) + morph_format.SUFFIX:

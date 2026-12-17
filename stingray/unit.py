@@ -1922,7 +1922,7 @@ def _capture_gf2_uv0_frames(mesh):
 
 def PrepareMesh(og_object):
     if og_object.data.shape_keys is not None:
-        raise ValueError(f"网格“{og_object.name}”仍有形态键，请先手动删除形态键后再保存")
+        raise ValueError(f"网格“{og_object.name}”带有形态键，请使用独立封包保存并生成 .hd2morph 配套。源模型未修改")
     has_seam_hooks = export_hooks.has_hooks(export_hooks.PREPARE_MESH_SEAMS)
     if has_seam_hooks:
         previous_active = bpy.context.view_layer.objects.active
@@ -2685,6 +2685,7 @@ def GetMeshData(og_object, Global_TocManager, Global_BoneNames):
             export_bones = independent_export_bones(
                 armature_obj.data.edit_bones, used_bone_names,
                 og_object.get("HD2BT_PartSlot", ""),
+                template=transform_info, name_hash=compute_bone_name_hash,
             )
         # --- MAKE CHANGES TO ANIMATED BONE DATA ---
         if bone_data:

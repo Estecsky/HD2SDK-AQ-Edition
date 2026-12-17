@@ -23,8 +23,6 @@ import struct
 
 SUFFIX = ".hd2morph"
 CAPABILITY = "morph-v1"
-EXPORT_AVAILABLE = False
-EXPORT_UNAVAILABLE = "暂未实现形态键导出"
 MAGIC = b"HD2MOR1\0"
 VERSION = 1
 HEADER = struct.Struct("<8sIIQQQ32s")

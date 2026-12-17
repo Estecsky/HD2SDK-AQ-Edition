@@ -136,11 +136,19 @@ class PairedResources:
     picture: tuple | None
     preview: str | None
     version: str
+    morph: dict | None
+    morph_warnings: list
 
 
 def collect_resources(model, side, stock, index, loaded, entry, *, export_armory_preview):
     """Resolve authored resources and compile the loadable equipment packages in memory."""
-    _, owned, equipment, rigs, _, _ = loaded
+    meta, owned, equipment, rigs, _, _ = loaded
+    programs = {}
+    sources = {}
+    morph_warnings = []
+    if any(name.endswith('.hd2morph') for names in owned.values() for name in names):
+        from .sdk_morph import read_programs, compile_programs
+        programs = read_programs(side, meta, morph_warnings.append)
     known = {int(k):v for k,v in json.loads(stock.read('bones.json')).items()}
     for rows in rigs.values():
         for bone,_,_ in rows:
@@ -177,6 +185,9 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
                 private,bid = [hash64(f'{entry}/{hx(k)}/{hx(uid)}'.encode()) for k in (UNIT,BONES)]
                 if parts[1]:
                     raise ValueError('该装备 unit 使用流式网格，RC3.7 预览构建器暂不支持：'+hx(uid))
+                # HD2Morph1 identifies the serialized Unit before its BonesRef is remapped.
+                if programs and (arc, hx(uid)) in programs:
+                    sources[arc, hx(uid)] = parts
                 rows = rigs.get(uid,[])
                 if not rows and has_art(parts[0]):
                     raise ValueError('可见模型缺少匹配的完整 rigbin：'+hx(uid))
@@ -209,6 +220,16 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
         raise ValueError('IAS 路由在模型中找不到对应部件：'+str(exc)) from exc
     if refs-set(ids):
         raise ValueError('差分配置引用缺失部件：'+str(refs-set(ids)))
+    morph = None
+    if programs:
+        morph = compile_programs(programs, sources, entry, ids, records, domains, routes, deps, morph_warnings.append,
+                                 material_lookup=getattr(model, 'morph_material', None))
+        programs.clear()
+        sources.clear()
+    for warning in morph_warnings:
+        message(warning)
+    if morph:
+        message(f"形态键 HD2Morph1：{len(morph['profiles'])} 个显示部件，{len(morph['channels'])} 个通道。")
     picture = cover(side)
     preview = None
     if picture:
@@ -235,4 +256,5 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
     for contract in stock.catalog['stock_contracts']:
         if contract['archive'] in arcs and contract.get('minimumRuntime'):
             minimum = max((minimum,contract['minimumRuntime']),key=lambda v:tuple(map(int,v.removeprefix('RC').split('.'))))
-    return PairedResources(records, ids, static, routes, domains, layers, plan, picture, preview, minimum)
+    return PairedResources(records, ids, static, routes, domains, layers, plan, picture, preview, minimum,
+                           morph, morph_warnings)
