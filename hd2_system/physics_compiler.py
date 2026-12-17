@@ -169,7 +169,7 @@ def compile_physics_pack(
     weighted_by_part = consumer_bones_by_part(project, {
         binding["part_slot"]: set(binding["weighted_bones"])
         for binding in project["unit_bindings"]
-    })
+    }, include_pose_inputs=True, include_chain_links=True)
     chain_owner = {}
     simulated_owner = {}
     chains = []

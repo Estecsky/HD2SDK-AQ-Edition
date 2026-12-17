@@ -106,7 +106,7 @@ def _canonical_profile(plan, authoring, rig, canonical_id):
     needed.update(j['bone'] for c in authoring['chains'] for j in c['joints'])
     needed.update(c[k] for c in authoring.get('colliders', ()) for k in ('bone','bone_b') if c.get(k))
     from .clothing_pose import enabled_rules, dependencies as pose_dependencies
-    needed.update(n for rule in enabled_rules(authoring) for n in pose_dependencies(rule))
+    needed.update(n for rule in enabled_rules(authoring) for n in pose_dependencies(rule, author))
     closure = consumer_bones_by_part(authoring, {'canonical': needed})['canonical']
     if not closure.issubset(author):
         raise SharedPhysicsError("保存的 Unit 含共享作者骨架以外的骨骼")
@@ -225,7 +225,8 @@ def compile_shared_physics_pack(plan, authoring_project, weighted_by_part,
         profiles[uid] = p
     if set(rows) != set(profiles):
         raise SharedPhysicsError('保存计划与共享消费 Rig 集合不一致')
-    dependencies = consumer_bones_by_part(scoped, weighted_by_part,include_pose_inputs=True)
+    dependencies = consumer_bones_by_part(
+        scoped, weighted_by_part, include_pose_inputs=True, include_chain_links=True)
     affected = set()
     affected.update(n for r in pose_rules for n in rule_targets(r))
     chain_consumers = {}

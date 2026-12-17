@@ -150,7 +150,9 @@ def compile_profile(rows, u, phys, rules, source_rows=None, *, dynamic_facing=No
                for c in phys['colliders'])
     dynamic_body = bool(facing) or bars or any(ch.get('patch_segments') or ch.get('tail_recovery')
                                                for ch in phys['chains'])
-    dynamic_shapes = dynamic_body and any(c['dynamic'] for c in phys['colliders'])
+    # Every shared profile must prune mounts to the chains simulated by this
+    # consumer. Legacy single-joint shapes still collide only with particles.
+    dynamic_shapes = any(c['dynamic'] for c in phys['colliders'])
     authored_v2 = any(r.get('version')==2 for r in (rules or {}).values())
     chain_joints = []
     for ch in phys['chains']:

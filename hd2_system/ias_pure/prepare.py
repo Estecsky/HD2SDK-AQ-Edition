@@ -9,8 +9,8 @@ from ...stingray.hash import compute_bone_name_hash
 from .cover import cover
 from .patch_layout import MaterialPatches, read_group
 from .export_appearance import PACKAGE
-from .profile_common import parse_rig, hash64, parse_phys, UNIT, LUA, STEM
-from .export_profiles import compile_models, minimum_runtime
+from .profile_common import parse_rig, hash32, hash64, parse_phys, UNIT, LUA, STEM
+from .export_profiles import compile_models, minimum_runtime, profile_modules
 from .ias_appearance import manifest, appearance, domain_name, fid
 from .model_profile import PREFIX, pose_rules
 from .native_menu_host import has_art
@@ -83,13 +83,23 @@ def load_side(side):
             covered.update(tables)
     return meta,owned,equipment,rigs,members,rig_files
 
+def _unit_hash_table(unit):
+    transform = struct.unpack_from('<I', unit, 52)[0]
+    count = struct.unpack_from('<I', unit, transform)[0]
+    offset = transform + 16 + 132 * count
+    return offset, struct.unpack_from(f'<{count}I', unit, offset)
+
+
 def unit_hashes(unit):
-    tf = struct.unpack_from('<I',unit,52)[0]
-    count = struct.unpack_from('<I',unit,tf)[0]
-    return struct.unpack_from(f'<{count}I',unit,tf+16+132*count)
+    return _unit_hash_table(unit)[1]
+
 
 def make_bones(unit, known, rows, uid, *, hashes=None):
     hashes = unit_hashes(unit) if hashes is None else hashes
+    return _pack_bones(hashes, _bone_names(hashes, known, rows, uid))
+
+
+def _bone_names(hashes, known, rows, uid):
     count = len(hashes)
     names = [known[h] if h in known else f'#ID[{h:08x}]' for h in hashes]
     for name, slot, _ in rows:
@@ -97,9 +107,83 @@ def make_bones(unit, known, rows, uid, *, hashes=None):
             raise ValueError(f'模型和 IAS 骨架不匹配：{hx(uid)} / {name} / 槽位 {slot}')
         # A different Unit may use a text label for the same numeric ID.
         names[slot] = name
+    return names
+
+
+def _pack_bones(hashes, names):
+    count = len(hashes)
     return (struct.pack('<II6f',count,6,.25,.15,.07,.04,.02,.01)
             +struct.pack(f'<{count}I',*hashes)
             +struct.pack('<6I',*([count]*6))+b''.join(name.encode() + b'\0' for name in names))
+
+
+def _numeric_aliases(ids, reserved):
+    # Unit.node hashes every string, including decimal strings that the SDK reads as IDs.
+    aliases = {}
+    for bone_id in sorted(ids):
+        stem = f'n_{bone_id:08x}'
+        name, suffix = stem, 0
+        while (key := hash32(name.encode())) in reserved:
+            suffix += 1
+            name = f'{stem}_{suffix}'
+        reserved.add(key)
+        aliases[bone_id] = name, key
+    return aliases
+
+
+def _remap_numeric_bones(records, definitions, bone_names):
+    """Rename only private slots queried by the solver, after all authored rig checks."""
+    references = defaultdict(list)
+    ids = set()
+    for key, definition in definitions.items():
+        for field, column in (('guards', 1), ('localBones', 5)):
+            for row in definition[field]:
+                if row[column].isdecimal():
+                    ids.add(int(row[column]))
+                    references[key].append((row, column))
+    if not ids:
+        return
+
+    reserved = {0}
+    for key in definitions:
+        reserved.update(unit_hashes(records[UNIT, int(key, 16)][0]))
+    aliases = _numeric_aliases(ids, reserved)
+    for key, rows in references.items():
+        unit_key = UNIT, int(key, 16)
+        body, stream, gpu = records[unit_key]
+        offset, original = _unit_hash_table(body)
+        names = bone_names[key]
+        count = len(original)
+        if len(names) != count:
+            raise ValueError(f'部件 {key} 的 Unit 与 Bones 骨表长度不一致')
+        # A driven node can occur in both lists. Validate before changing its slot.
+        slots = {}
+        for row, column in rows:
+            slot = row[0] - 1
+            bone_id = int(row[column])
+            if not 0 <= slot < count or original[slot] != bone_id or names[slot] != row[column]:
+                raise ValueError(f'部件 {key} 的数字骨 {bone_id} 与槽位 {slot} 不匹配')
+            if slots.setdefault(bone_id, slot) != slot:
+                raise ValueError(f'部件 {key} 的数字骨 {bone_id} 引用了多个槽位')
+            row[column] = aliases[bone_id][0]
+        hashes = list(original)
+        for bone_id, slot in slots.items():
+            names[slot], hashes[slot] = aliases[bone_id]
+
+        # A preview host may still reference body. Only replace the private Unit.
+        unit = bytearray(body)
+        struct.pack_into(f'<{count}I', unit, offset, *hashes)
+        bones_key = BONES, struct.unpack_from('<Q', body, 8)[0]
+        records[unit_key] = unit, stream, gpu
+        records[bones_key] = _pack_bones(hashes, names), b'', b''
+
+
+def write_profiles(assets):
+    _remap_numeric_bones(assets.records, assets.definitions, assets.bone_names)
+    for path, source in profile_modules(assets.definitions):
+        data = source.encode()
+        put(assets.records, (LUA, hash64(path.encode())), (struct.pack('<2I', len(data), 2) + data, b'', b''))
+
 
 def make_binding(side, files, rigs, uid, private):
     key = hx(uid)
@@ -127,6 +211,8 @@ def pairs(data):
 @dataclass
 class PairedResources:
     records: dict
+    definitions: dict
+    bone_names: dict
     private: dict
     static: list
     routes: dict
@@ -164,6 +250,7 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
     records = {}
     packages = defaultdict(list)
     ids,static,bindings = {},[],{}
+    bone_names = {}
     deps = defaultdict(set)
     common = set()
     layers = MaterialPatches(read_group)
@@ -193,7 +280,8 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
                     raise ValueError('可见模型缺少匹配的完整 rigbin：'+hx(uid))
                 hashes = unit_hashes(parts[0])
                 stock.complete_bone_names(known, hashes, [arc])
-                bone = make_bones(parts[0], known, rows, uid, hashes=hashes)
+                names = _bone_names(hashes, known, rows, uid)
+                bone = _pack_bones(hashes, names)
                 local = bytearray(parts[0])
                 struct.pack_into('<Q',local,8,bid)
                 put(records,(BONES,bid),(bone,b'',b''))
@@ -207,13 +295,13 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
                     if binding:
                         if bindings.setdefault(private,binding)!=binding:
                             raise ValueError('部件的物理配置发生冲突：'+hx(uid))
+                        bone_names[hx(private)] = names
                         deps[arc].add((LUA,hash64((PREFIX+hx(private)).encode())))
     plan = layers.plan(model, arcs, reserve_hosts=export_armory_preview)
     message('正在编译骨架、物理链和姿态规则…')
-    modules,defs = compile_models(side, bindings.values(), lambda item: records[UNIT, int(item['unit'],16)][0], rigs) if bindings else ({},{})
-    for path,source in modules.items():
-        data = source.encode()
-        put(records,(LUA,hash64(path.encode())),(struct.pack('<2I',len(data),2)+data,b'',b''))
+    defs = {}
+    if bindings:
+        defs = compile_models(side, bindings.values(), lambda item: records[UNIT, int(item['unit'], 16)][0], rigs)
     try:
         routes,domains,refs = appearance(side,ids,equipment)
     except KeyError as exc:
@@ -256,5 +344,5 @@ def collect_resources(model, side, stock, index, loaded, entry, *, export_armory
     for contract in stock.catalog['stock_contracts']:
         if contract['archive'] in arcs and contract.get('minimumRuntime'):
             minimum = max((minimum,contract['minimumRuntime']),key=lambda v:tuple(map(int,v.removeprefix('RC').split('.'))))
-    return PairedResources(records, ids, static, routes, domains, layers, plan, picture, preview, minimum,
-                           morph, morph_warnings)
+    return PairedResources(records, defs, bone_names, ids, static, routes, domains, layers, plan,
+                           picture, preview, minimum, morph, morph_warnings)

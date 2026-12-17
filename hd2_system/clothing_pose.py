@@ -148,11 +148,20 @@ def validate_author(project):
         for n in parents:visit(n)
     return rules
 
-def dependencies(rule):
+def dependencies(rule, bones_by_name=None):
     result=rule_targets(rule)
     if rule['enabled']:
-        keys=['source','reference']+(['secondary','secondary_reference'] if rule['combination']!='SINGLE' else [])
-        result.update(rule.get(k) for k in keys if rule.get(k))
+        inputs = [('source', 'reference')]
+        if rule['combination'] != 'SINGLE':
+            inputs.append(('secondary', 'secondary_reference'))
+        for source, reference in inputs:
+            result.add(rule[source])
+            ref = rule.get(reference)
+            if not ref and rule.get('version') == 2 and bones_by_name is not None:
+                # compile_resource writes the source parent as the implicit V2 reference.
+                ref = bones_by_name[rule[source]]['parent']
+            if ref:
+                result.add(ref)
     return result
 
 def consumer_parts(project, weights, target):

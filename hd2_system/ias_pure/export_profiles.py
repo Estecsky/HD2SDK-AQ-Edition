@@ -80,7 +80,6 @@ def packed_definition(definition):
 
 
 def compile_models(archive, bindings, open_unit, rigs):
-    modules={}
     definitions={}
     groups={}
     for item in bindings:
@@ -105,8 +104,12 @@ def compile_models(archive, bindings, open_unit, rigs):
         if len({entry[0] for entry in entries})>1:
             for _,ch,nodes,cols in entries:
                 ch['shareKey'],ch['shareInputs'],ch['shareColliders']=sig,nodes,cols
-    for key,definition in definitions.items():
-        version=definition.get('revision',1)
-        modules[PREFIX+key]='return '+literal(dict(version=version,unit=key,definition=packed_definition(definition)))+'\n'
-    if not modules:raise ValueError('empty bindings')
-    return modules,definitions
+    if not definitions:raise ValueError('empty bindings')
+    return definitions
+
+
+def profile_modules(definitions):
+    for key, definition in definitions.items():
+        packed = packed_definition(definition)
+        module = dict(version=definition.get('revision', 1), unit=key, definition=packed)
+        yield PREFIX + key, 'return ' + literal(module) + '\n'

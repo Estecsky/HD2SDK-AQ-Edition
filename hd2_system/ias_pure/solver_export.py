@@ -18,7 +18,7 @@ from .live_stock import open_stock
 from .native_menu_host import weight_cache
 from .patch_layout import MATERIAL, RENDER_CONFIG, pack_base, write_paired_metadata
 from .pose_rest import read_rest
-from .prepare import collect_resources, load_side, pairs, put
+from .prepare import collect_resources, load_side, pairs, put, write_profiles
 from .profile_common import LUA, UNIT, hash64
 from .rc64_model import build_hosts, render_owner, target_sets
 
@@ -205,6 +205,8 @@ def export_paired(model, side, side_path, target, *, game_data=None, export_armo
                                              name=name, model_id=model_id, entry=entry, namespace=namespace,
                                              version=assets.version, author=author, preview=assets.preview,
                                              export_armory_preview=export_armory_preview, morph=assets.morph)
+    # Morph compilation, retarget validation and armory hosts use the authored bone IDs.
+    write_profiles(assets)
     put(assets.records, owner, (struct.pack('<II', len(script), 2) + script, b'', b''))
     _write_verified(target, model, assets, hosts, owner, script, ident, patch_title(name, source_stem), author, credits)
     if morph_report and (assets.morph or assets.morph_warnings):

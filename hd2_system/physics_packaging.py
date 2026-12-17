@@ -17,8 +17,28 @@ class PhysicsPackagingError(ValueError):
     """差分计划、物理项目和实际网格权重不能安全合并。"""
 
 
-def consumer_bones_by_part(project, weighted_by_part, *, include_pose_inputs=False):
-    """Real weights plus their ancestors: unweighted simulated parents drive skin.
+def _chain_link_dependencies(project, ancestors):
+    """A link needs both complete chains when either simulated side is used."""
+    chains = {}
+    for chain in project.get('chains', ()):
+        joints = chain['joints']
+        first = 0 if chain.get('root_swing') else 1
+        # Every dependency already includes its ancestors. The first moving
+        # joint therefore covers all descendants, without matching a shared
+        # pinned root. The tip's path includes the entire validated chain.
+        chains[chain['name']] = (joints[first]['bone'], ancestors[joints[-1]['bone']])
+    for link in project['chain_links']:
+        left, right = link.get('chain_a'), link.get('chain_b')
+        if left not in chains or right not in chains:
+            raise PhysicsPackagingError('链组连接引用了未知物理链')
+        first_a, path_a = chains[left]
+        first_b, path_b = chains[right]
+        yield {first_a, first_b}, path_a | path_b
+
+
+def consumer_bones_by_part(project, weighted_by_part, *, include_pose_inputs=False,
+                           include_chain_links=False):
+    """Real weights plus ancestors and the requested simulation dependencies.
 
     This is dependency evidence only, never written back as fabricated weights.
     All original skeleton paths are validated, including unweighted branches.
@@ -35,19 +55,27 @@ def consumer_bones_by_part(project, weighted_by_part, *, include_pose_inputs=Fal
         return ancestors[name]
     for name in parents:visit(name,set())
     result={part:set().union(*(ancestors.get(name, {name}) for name in names)) for part,names in weighted_by_part.items()}
+    edges = []
+    if include_chain_links and project.get('chain_links'):
+        edges.extend(_chain_link_dependencies(project, ancestors))
     if include_pose_inputs and project.get('clothing_pose', {}).get('rules'):
         from .clothing_pose import enabled_rules, dependencies, rule_targets
         rules=enabled_rules(project)
         if any(r.get('version')==2 for r in rules):
-            # When a weighted target reads a separate simulated branch, retain its
-            # driver and ancestors in this consumer too. Resolve cascaded rules.
-            edges=[(rule_targets(r),set().union(*(ancestors[n] for n in dependencies(r)))) for r in rules]
-            for names in result.values():
-                previous=-1
-                while len(names)!=previous:
-                    previous=len(names)
-                    for outputs,inputs in edges:
-                        if outputs & names:names.update(inputs)
+            for rule in rules:
+                inputs = set().union(*(ancestors[n] for n in dependencies(rule)))
+                edges.append((rule_targets(rule), inputs))
+    if not edges:
+        return result
+    # A linked chain may read a pose driver on another linked branch.
+    # Resolve both kinds of dependencies together, separately for each Unit.
+    for names in result.values():
+        previous = -1
+        while len(names) != previous:
+            previous = len(names)
+            for triggers, required in edges:
+                if not names.isdisjoint(triggers):
+                    names.update(required)
     return result
 
 
@@ -259,14 +287,13 @@ def scope_physics_project(plan, authoring_project, weighted_bones_by_part,
         if not name or name in parents:
             raise PhysicsPackagingError("共享骨架存在空名或重复骨")
         parents[name] = bone.get("parent")
-    dependencies = consumer_bones_by_part(authoring_project, weights, include_pose_inputs=True)
-    retained, excluded, all_names, unconsumed = set(), set(), set(), set()
+    retained, excluded, unconsumed = set(), set(), set()
+    affected_by_chain = {}
     simulated = {}
     for chain in authoring_project.get("chains", ()):
         name = str(chain.get("name", ""))
-        if not name or name in all_names:
+        if not name or name in affected_by_chain:
             raise PhysicsPackagingError(f"物理链名称无效或重复：{name}")
-        all_names.add(name)
         joints = chain.get("joints", ())
         if not isinstance(joints, (list, tuple)) or not 2 <= len(joints) <= 64:
             raise PhysicsPackagingError(f"物理链“{name}”必须有 2..64 个节点")
@@ -283,6 +310,13 @@ def scope_physics_project(plan, authoring_project, weighted_bones_by_part,
             if bone in simulated:
                 raise PhysicsPackagingError(f"模拟骨“{bone}”同时属于多条物理链")
             simulated[bone] = name
+        affected_by_chain[name] = affected
+
+    dependencies = consumer_bones_by_part(
+        authoring_project, weights, include_pose_inputs=True, include_chain_links=True)
+    for chain in authoring_project.get("chains", ()):
+        name = str(chain["name"])
+        affected = affected_by_chain[name]
         consumers = {part for part, bones in dependencies.items() if bones.intersection(affected)}
         current = consumers.intersection(selected)
         if current:
@@ -302,7 +336,8 @@ def scope_physics_project(plan, authoring_project, weighted_bones_by_part,
                 excluded.add(name)
                 unconsumed.add(name)
                 continue
-            root_parts = {part for part, bones in weights.items() if logical[0] in bones}
+            root = chain["joints"][0]["bone"]
+            root_parts = {part for part, bones in weights.items() if root in bones}
             if root_parts and all((part == "Head") != (domain == "HELMET") for part in root_parts):
                 excluded.add(name)
             else:
@@ -314,8 +349,6 @@ def scope_physics_project(plan, authoring_project, weighted_bones_by_part,
     links = []
     for link in scoped.get("chain_links", ()):
         ends = {link.get("chain_a"), link.get("chain_b")}
-        if not ends.issubset(all_names):
-            raise PhysicsPackagingError("链组连接引用了未知物理链")
         if ends.intersection(retained) and ends.intersection(excluded):
             raise PhysicsPackagingError("链组连接跨越身体与头盔保存域；不能拆开后丢失约束")
         if ends.issubset(retained):
@@ -407,7 +440,7 @@ def required_profile_bones_by_unit(plan, authoring_project, weighted_bones_by_pa
                                    *, solver_scope="single_unit", weighted_bones_by_unit=None):
     """按最终 Unit 返回其 Rig Profile 必须包含的物理骨。
 
-    共享身体按每个 Unit 的实际权重判定消费，仍保留所消费链的全部节点和依赖。
+    共享身体按每个 Unit 的实际权重判定消费，保留所需连接组的全部节点和依赖。
     头盔单 Unit 求解器仍按部位保留完整物理/衣物依赖，与其现有编译分发一致。
     """
 
@@ -424,7 +457,7 @@ def required_profile_bones_by_unit(plan, authoring_project, weighted_bones_by_pa
     weights = consumer_bones_by_part(project, unit_weights if precise else {
         binding["part_slot"]: set(binding["weighted_bones"])
         for binding in project["unit_bindings"]
-    },include_pose_inputs=True)
+    }, include_pose_inputs=True, include_chain_links=True)
     required_by_part = {part: set() for part in weights}
     chain_owner = {}
     simulated_owner = {}
@@ -460,13 +493,16 @@ def required_profile_bones_by_unit(plan, authoring_project, weighted_bones_by_pa
 
     if 'clothing_pose' in authoring_project:
         from .clothing_pose import validate_author, consumer_parts, dependencies as pose_dependencies
+        bones_by_name = {bone['name']: bone for bone in project['shared_bones']}
         for rule in validate_author(authoring_project):
             if not rule['enabled']:continue
             direct,indirect=consumer_parts(project,weights,rule['target'])
             consumers=direct|indirect
             if not consumers:raise PhysicsPackagingError('衣物驱动没有实际消费部位')
             if not shared and len(consumers)!=1:raise PhysicsPackagingError('单Unit衣物驱动跨部位')
-            for part in consumers:required_by_part[part].update(pose_dependencies(rule))
+            required = pose_dependencies(rule, bones_by_name)
+            for part in consumers:
+                required_by_part[part].update(required)
     if precise:
         return {uid: frozenset(required_by_part[uid]) for uid in unit_weights}
     result = {}
