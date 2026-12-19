@@ -17,7 +17,8 @@ import subprocess
 import tempfile
 
 PATCH_SUFFIXES = ("", ".gpu_resources", ".stream")
-RUNTIME_SUFFIXES = (".rigbin", ".hd2phys", ".hd2shared", ".hd2pose", ".hd2preview", ".hd2morph", ".ini", ".hd2author")
+RUNTIME_SUFFIXES = (".rigbin", ".hd2phys", ".hd2shared", ".hd2pose", ".hd2preview",
+                    ".hd2morph", ".hd2sockets", ".ini", ".hd2author")
 
 
 class TestDeploymentError(ValueError):
@@ -51,6 +52,12 @@ def runtime_payloads(compiled, *companions):
                 or name in {".", ".."} or not name.endswith(RUNTIME_SUFFIXES)
                 or not isinstance(data, bytes)):
             raise TestDeploymentError("运行时配套文件名或数据类型无效")
+        if name.endswith('.hd2sockets'):
+            from .ias_pure.equipment_sockets import decode
+            try:
+                decode(data, name)
+            except ValueError as error:
+                raise TestDeploymentError('独立装备挂点配套无效：' + str(error)) from error
         if name.endswith('.hd2morph'):
             from . import morph_format
             try:

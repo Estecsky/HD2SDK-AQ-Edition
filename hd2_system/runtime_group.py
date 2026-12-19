@@ -11,7 +11,7 @@ import zipfile
 from . import mod_icon
 
 LIMIT = 256 * 1024 * 1024
-LEAF = re.compile(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(rigbin|hd2phys|hd2shared|hd2pose|hd2preview|hd2morph|ini|hd2author)\Z')
+LEAF = re.compile(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(rigbin|hd2phys|hd2shared|hd2pose|hd2preview|hd2morph|hd2sockets|ini|hd2author)\Z')
 IDENTITY = re.compile(r'([0-9a-f]{32})\.([0-9a-f]{16})\.rigbin\Z')
 
 
@@ -61,6 +61,10 @@ def read_member(path):
         match = IDENTITY.fullmatch(name.split('/')[-1])
         if match:
             identities.add(match.groups())
+        if name.endswith('.hd2sockets'):
+            from .ias_pure.equipment_sockets import decode
+            document = decode(data, name.split('/')[-1])
+            identities.add((document['project_id'], document['archive_id']))
         if name.endswith('.hd2morph'):
             from . import morph_format
             document = morph_format.decode(data)

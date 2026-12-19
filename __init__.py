@@ -4,7 +4,7 @@ bl_info = {
     "category": "Import-Export",
     "author": "kboykboy2, AQ_Echoo",
     "warning": "此为修改版",
-    "version": (2, 7, 5),
+    "version": (2, 7, 6),
     "doc_url": "https://github.com/Estecsky/HD2SDK-AQ-Edition"
 }
 
@@ -4502,6 +4502,53 @@ def _attach_independent_morph(context, plan, patch, compiled, recipe, isolated_r
     compiled['manifest'].setdefault('runtime_requirements', []).append(morph_format.CAPABILITY)
 
 
+def _attach_independent_equipment(context, plan, armature, rig_document, compiled):
+    """Read the exporting BODY's actual work rig, including unweighted stowage bones."""
+    if plan.get('content_domain') != 'BODY':
+        return
+    data = armature.data
+    if not getattr(data, 'hd2bt_equipment_enabled', data.get('hd2bt_equipment_enabled', False)):
+        return
+    from .utils.addon_bridge import companion_module
+    from .hd2_system.ias_pure.equipment_sockets import SUFFIX, validate_frames
+    from .hd2_system.physics_compiler import _runtime_stem
+
+    equipment = companion_module('BATCH', 'utils.equipment', context=context,
+                                 error_type=IndependentPackagingError)
+    try:
+        frames = dict(equipment.equipment_changes(armature) or {})
+        # Older batch addons only expose the shared socket poses. Keep those
+        # rows intact and carry per-weapon corrections on this BODY alone.
+        read_offsets = getattr(equipment, 'weapon_offsets', None)
+        if read_offsets is not None:
+            offsets = read_offsets(armature)
+            if not isinstance(offsets, dict):
+                raise ValueError('装备自定义收纳偏移格式无效')
+            for name, corrections in offsets.items():
+                frames[name] = [*frames.get(name, ['native']), corrections]
+        if not frames:
+            return
+        validate_frames(frames)
+    except (RuntimeError, ValueError, AttributeError, TypeError) as error:
+        raise IndependentPackagingError(f'读取独立装备挂点失败：{error}') from error
+
+    # Sparse armor parts can share one rig. The converter validates coverage for
+    # each shape and option after resolving the final private retarget profiles.
+    profiles = rig_document['profiles']
+    parents = {bone['name'] for profile in profiles for bone in profile['target_bones']
+               if 'source_parent_space' in bone['flags']}
+    missing = {row[0] for row in frames.values() if row[0] != 'native'} - parents
+    if missing:
+        raise IndependentPackagingError(
+            '身体骨架缺少装备挂点父骨 ' + '、'.join(sorted(missing)) + '，请重新保存独立部位与差分')
+    project, stem = _runtime_stem(plan)
+    payload = dict(schema='HD2EquipmentSockets1', project_id=project, archive_id=stem.rsplit('.', 1)[1],
+                   unit_ids=sorted(p['unit_id'] for p in profiles), sockets=frames)
+    compiled['files'][stem + SUFFIX] = json.dumps(
+        payload, allow_nan=False, sort_keys=True, separators=(',', ':')).encode('utf8')
+    compiled['manifest'].setdefault('runtime_requirements', []).append('equipment-sockets-v1')
+
+
 def _compile_independent_physics(context, plan, *, patch=None, morph_recipe=_MORPH_RECIPE_UNSET,
                                  prepared_patch=None, morph_revision=_MORPH_RECIPE_UNSET):
     from .hd2_system.unit_rig_profiles import load_avatar_source
@@ -4633,6 +4680,7 @@ def _compile_independent_physics(context, plan, *, patch=None, morph_recipe=_MOR
         compiled = attach_single_unit_resources(compiled,authoring_project,rig_document)
     compiled["export_scope"] = deepcopy(authoring_project.get("export_scope", {}))
     if plan.get('content_domain') == 'BODY':
+        _attach_independent_equipment(context, plan, armature, rig_document, compiled)
         from .hd2_system.preview_transport import compile_preview
         rig_name = compiled['manifest']['rig']['file']
         preview = compile_preview(plan, rig_document,

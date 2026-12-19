@@ -4,6 +4,7 @@ Read binary inputs through project-supplied callbacks. No game, deployment or pr
 """
 from pathlib import Path
 import re
+from .equipment_sockets import bind_equipment_sockets
 from .native_menu_host import Host, extend_stock_rig, has_art
 from .profile_common import literal
 
@@ -97,7 +98,7 @@ def build_hosts(namespace, model, routes, archives, catalog, read_stock, read_pr
 
 def render_owner(*, entry, author, version, model, routes, operations, profiles,
                  native_menu, gait=None, author_grips=None,
-                 pose_rest=None, unit_pose=None, fp_masks=None):
+                 pose_rest=None, unit_pose=None, fp_masks=None, equipment_sockets=None):
     """Render the model's versioned descriptor. The solver owns the executable driver."""
     if not re.fullmatch(r'mods/(?:[a-z0-9_-]+/)+[a-z0-9_-]+',entry):
         raise ValueError('invalid addon path')
@@ -116,6 +117,8 @@ def render_owner(*, entry, author, version, model, routes, operations, profiles,
         descriptor['nativeGrips'] = {}
     else:
         descriptor.update(poseRest=pose_rest, unitPose=unit_pose or {}, fpMasks=fp_masks or {})
+    if equipment_sockets:
+        descriptor['equipmentSockets'] = bind_equipment_sockets(equipment_sockets, variants, routes, profiles, model)
     descriptor.update(author=author, version=version)
     fields = {'entry': entry, 'descriptor': literal(descriptor)}
     return TOKEN.sub(lambda token: fields[token[1]], TEMPLATE.read_text('utf8'))

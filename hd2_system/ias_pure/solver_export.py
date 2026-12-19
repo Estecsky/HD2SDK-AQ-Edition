@@ -10,6 +10,7 @@ from .allocate import allocate
 from .archive_metadata import conversion_stamp, member_zipinfo, patch_title
 from .compat_rigs import repair_units, unit_rigs
 from .credits import read_credits
+from .equipment_sockets import read_equipment_sockets
 from .export_appearance import EXTS, MATERIAL_TYPES, PACKAGE, host_group, member_index, model_shapes, verify_group
 from .fp_usage import masks
 from .ias_retarget import compile_rigs
@@ -65,7 +66,8 @@ def _preview_hosts(namespace, model, routes, archives, stock, donor):
 
 
 def compile_owner(rig_files, members, private, static, records, selections, routes, domains, stock, *,
-                  name, model_id, entry, namespace, version, author, preview, export_armory_preview, morph=None):
+                  name, model_id, entry, namespace, version, author, preview, export_armory_preview,
+                  morph=None, equipment_sockets=None):
     """Compile a descriptor and native hosts against the same private Units used by the packages."""
     archives = {domain: arc for domain, (arc, _) in selections.items()}
     catalog = stock.catalog
@@ -104,7 +106,7 @@ def compile_owner(rig_files, members, private, static, records, selections, rout
                           operations=rig['operations'], profiles=rig['profiles'], native_menu=native,
                           gait=rig.get('gait'), author_grips=rig.get('author_grips'),
                           pose_rest=rest, unit_pose=rig.get('unit_pose'),
-                          fp_masks=fp_masks).encode()
+                          fp_masks=fp_masks, equipment_sockets=equipment_sockets).encode()
     script = descriptor(script, name, author, version)
     owner = (LUA, hash64(entry.encode()))
     for domain, arc in archives.items():
@@ -200,11 +202,14 @@ def export_paired(model, side, side_path, target, *, game_data=None, export_armo
     with open_stock(game_data, equipment) as stock:
         assets = collect_resources(model, side, stock, stock.index, loaded, entry,
                                    export_armory_preview=export_armory_preview)
+        body = equipment.get('body')
+        sockets = read_equipment_sockets(side, assets.private, body[0] if body else None)
         owner, script, hosts = compile_owner(rig_files, members, assets.private, assets.static, assets.records,
                                              equipment, assets.routes, assets.domains, stock,
                                              name=name, model_id=model_id, entry=entry, namespace=namespace,
                                              version=assets.version, author=author, preview=assets.preview,
-                                             export_armory_preview=export_armory_preview, morph=assets.morph)
+                                             export_armory_preview=export_armory_preview, morph=assets.morph,
+                                             equipment_sockets=sockets)
     # Morph compilation, retarget validation and armory hosts use the authored bone IDs.
     write_profiles(assets)
     put(assets.records, owner, (struct.pack('<II', len(script), 2) + script, b'', b''))
